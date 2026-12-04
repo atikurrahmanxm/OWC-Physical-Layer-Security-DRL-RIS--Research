@@ -1,85 +1,33 @@
-# Byte-compiled / optimized / DLL files
+# Parent repository ignores test_*.*. Keep actual regression tests in version control.
+!tests/
+!tests/test_*.py
 __pycache__/
-*.py[cod]
-*$py.class
 
-# C extensions
-*.so
+# Browser test profiles contain cookies, login databases and session keys.
+scratch/edge_user_data*/
+scratch/*browser*profile*/
+scratch/*user_data*/
 
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+# Reinstallable project-local dependencies.
+scratch/poster_deps/
 
-# PyInstaller
-*.manifest
-*.spec
+# Local credentials and private keys; keep documented examples shareable.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+credentials.json
+service-account*.json
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
+# Reinstallable local LaTeX compiler and generated intermediate files.
+.tools/
+manuscript/research_draft_v2/*.aux
+manuscript/research_draft_v2/*.out
+manuscript/research_draft_v2/*.blg
 
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.pytest_cache/
-cover/
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints
-
-# Virtual Environments
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-.venv/
-
-# IDE & OS files
-.vscode/
-.idea/
-*.sublime-project
-*.sublime-workspace
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Temporary preview and test files
-page_*.png
-test_*.*
-~$*
-
-# Local archives, scratch, portable tools, and LaTeX build intermediates
-VLC_Simulation/OWC/archive/
-VLC_Simulation/OWC/.tools/
-VLC_Simulation/OWC/scratch/
-*.aux
-*.blg
-*.log
-*.out
-
+# Large raw simulation checkpoints and study JSONs (exceed/bloat GitHub limits)
+**/checkpoints/
+**/ris_study_data.json
+**/fig7_data.json
