@@ -1,7 +1,9 @@
-# Parent repository ignores test_*.*. Keep actual regression tests in version control.
+# Python bytecode and test caches (keep regression tests tracked)
 !tests/
 !tests/test_*.py
 __pycache__/
+*.py[cod]
+.pytest_cache/
 
 # Browser test profiles contain cookies, login databases and session keys.
 scratch/edge_user_data*/
@@ -26,8 +28,17 @@ service-account*.json
 manuscript/research_draft_v2/*.aux
 manuscript/research_draft_v2/*.out
 manuscript/research_draft_v2/*.blg
+manuscript/research_draft_v2/*.log
+manuscript/research_draft_v2/*.fls
+manuscript/research_draft_v2/*.fdb_latexmk
+manuscript/research_draft_v2/*.synctex.gz
+manuscript/research_draft_v2/*.toc
 
 # Large raw simulation checkpoints and study JSONs (exceed/bloat GitHub limits)
 **/checkpoints/
 **/ris_study_data.json
 **/fig7_data.json
+
+# OS thumbnails and metadata
+.DS_Store
+Thumbs.db
