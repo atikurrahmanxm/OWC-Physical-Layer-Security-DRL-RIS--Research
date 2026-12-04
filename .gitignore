@@ -74,3 +74,12 @@ page_*.png
 test_*.*
 ~$*
 
+# Local archives, scratch, portable tools, and LaTeX build intermediates
+VLC_Simulation/OWC/archive/
+VLC_Simulation/OWC/.tools/
+VLC_Simulation/OWC/scratch/
+*.aux
+*.blg
+*.log
+*.out
+

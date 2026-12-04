@@ -45,4 +45,17 @@ Clean extraction reproduction scripts also executed without error:
 
 1. **Frozen Policy Utility Claim (`main.tex:265`):** Text corrected to reflect that discrete oracle utility is zero while frozen policies incur negative mean utilities of $-0.82$ (no RIS), $-0.86$ (fixed RIS), and $-0.76$ (joint control) due to continued jammer cost expenditure.
 2. **Calibrated 30 dB Mechanism (`main.tex:317`):** Removed unsupported "lower jammer power" attribution; maximizing jammer weights and L1 amplitude cost ($4.0$ nominal, $3.5$ changed) are unchanged between 20 dB and 30 dB.
-3. **Abstract Formatting & Non-Inferiority (`main.
+3. **Abstract Formatting & Non-Inferiority (`main.tex:12`):** Explicitly named fixed ($1.5656$) and joint ($1.4839$) secrecy means; framed conclusion as detecting no statistically significant advantage within tested budgets.
+4. **Package Inclusions & Skips (`package_research_release.py` & `test_published_targets.py`):** Added `paper_audit/` and `supervisor_package/` fixtures to ZIP; added `@unittest.skipIf` for missing copyrighted PDF.
+5. **Modal-Configuration Statistic (`revise_manuscript_evidence.py:57`):** Derived modal $q$ from evaluation configuration visit counts `evaluation.q_counts`.
+6. **Drive-Power Normalization (`main.tex:75, 105`):** Clarified $P_T = 1\text{ W}$ is per-LED optical bias in the 4-LED aggregate gain convention; distinguished L1 amplitude cost from joules.
+
+---
+
+### 4. Written Reports and Status Updates
+
+- Detailed corrections audit report: [ANTIGRAVITY_REVIEW_CORRECTIONS_REPORT.md](file:///D:/SCRIPTS/GitHub/OWC-Physical-Layer-Security-DRL-RIS--Research/VLC_Simulation/OWC/manuscript/research_draft_v2/release_audit/ANTIGRAVITY_REVIEW_CORRECTIONS_REPORT.md)
+- Appended resolution evidence in: [CODEX_FINAL_REVIEW.md](file:///D:/SCRIPTS/GitHub/OWC-Physical-Layer-Security-DRL-RIS--Research/VLC_Simulation/OWC/manuscript/research_draft_v2/release_audit/CODEX_FINAL_REVIEW.md)
+- Updated status trackers: [ANTIGRAVITY_MASTER_STATUS.md](file:///D:/SCRIPTS/GitHub/OWC-Physical-Layer-Security-DRL-RIS--Research/VLC_Simulation/OWC/ANTIGRAVITY_MASTER_STATUS.md), [ANTIGRAVITY_STATUS.md](file:///D:/SCRIPTS/GitHub/OWC-Physical-Layer-Security-DRL-RIS--Research/VLC_Simulation/OWC/ANTIGRAVITY_STATUS.md), and [Agent.MD](file:///D:/SCRIPTS/GitHub/OWC-Physical-Layer-Security-DRL-RIS--Research/VLC_Simulation/OWC/Agent.MD)
+
+No training was rerun. No external submission or remote upload was made.
