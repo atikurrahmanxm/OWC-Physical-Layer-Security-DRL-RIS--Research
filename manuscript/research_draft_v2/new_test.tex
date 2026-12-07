@@ -1,0 +1,405 @@
+\RequirePackage[T1]{fontenc}
+\documentclass[journal,10pt,twocolumn]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,cite,url,microtype,float}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\dbltopfraction}{0.86}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\renewcommand{\textfraction}{0.08}
+
+\newfloat{algorithm}{t}{loa}
+\floatname{algorithm}{Algorithm}
+
+\begin{document}
+
+\title{Fixed vs. Joint Optical RIS and Friendly Jamming Control in Secure Visible Light Communication: An Empirical Training-Budget Study}
+
+\author{Atikur~Rahman, Md~Samiur~Rahman~Tanim,\\
+Mahidul~Ahasan, and Md~Amit~Hasan~Robi%
+\thanks{A.~Rahman, M.~S.~R.~Tanim, M.~Ahasan, and M.~A.~H.~Robi are with the Department of Computer Science and Engineering, Assam down town University, Guwahati 781026, Assam, India (e-mail: \mbox{\href{mailto:atikurrahmanxm@gmail.com}{atikurrahmanxm@gmail.com}}, \mbox{\href{mailto:msrtanim@gmail.com}{msrtanim@gmail.com}}, \mbox{\href{mailto:mahidulahasan135@gmail.com}{mahidulahasan135@gmail.com}}, \mbox{\href{mailto:mdamithasanrobi10@gmail.com}{mdamithasanrobi10@gmail.com}}).}%
+\thanks{Project guide: Dr.~Rima~Deka, Department of Electronics, Assam down town University.}}
+
+\maketitle
+
+\begin{abstract}
+An optical reconfigurable intelligent surface (RIS) reflects light from both the data transmitter and friendly jammers in indoor visible light communication. We tested whether learning the mirror setting and jammer weights together gives higher utility than keeping the mirrors aimed at the intended receiver. Starting from a deep reinforcement learning friendly-jamming simulator, we added a six-facet specular RIS and ran 90 experiments across no RIS, fixed alignment, and joint control. All three modes used matched network architectures, the same ten seeds, and training budgets of 2,000, 5,000, and 10,000 slots. Adding five mirror states grew the action set from 625 to 3,125 choices. Utility rewarded secrecy while penalizing receiver bit error rate and jammer weight amplitude. At 10,000 slots, the mean paired utility difference between joint and fixed control was +0.0183 (95\% confidence interval $-0.1677$ to $0.2043$, unadjusted $p = 0.8289$). Mean modeled secrecy rates were 1.5656 bps/Hz with fixed alignment and 1.4839 bps/Hz with joint control (unadjusted $p = 0.4182$). Exhaustive checks of the nominal grid showed that fixed alignment already includes actions that reach the global maximum utility and secrecy rate. When we tested frozen policies across four altered room layouts without retraining, average seed utility fell 0.76 to 1.83 units below the best action available to each scheme in that layout. A separate four-level pulse-amplitude modulation (4-PAM) model gave zero secrecy when the receivers sat at the same spot and 1.65--1.73 bits per channel use when they were separated and met the error limit at 20 and 30 dB reference signal-to-noise ratios. Within the budgets we tested, learning the mirror state alongside jammer weights did not beat fixed alignment in the stationary room.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Visible light communication, optical reconfigurable intelligent surface, friendly jamming, physical-layer security, deep reinforcement learning, sample efficiency.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{V}{isible} light communication (VLC) sends data using room LEDs while providing indoor lighting~\cite{pathak2015visible,haas2016lifi,komine2004fundamental,zeng2009high}. Because illumination spreads across the room and can leak out of windows~\cite{xu2014watching}, light carrying data for the intended receiver (Bob) can also reach an eavesdropper (Eve)~\cite{wyner1975wire,bloch2008wireless,arfaoui2020physical,chen2020statistical}. Physical-layer security (PLS) uses channel differences between Bob and Eve to limit how much information Eve gets~\cite{bloch2008wireless,mukherjee2014principles}.
+
+Friendly jamming (FJ) adds interference from ceiling luminaires to degrade Eve's signal. The controller has to pick jammer weights carefully, since extra light can hurt Bob's reception too~\cite{mostafa2014securing,mostafa2015physical,zaid2015improved,cho2019enhancement}. One approach is to learn those weights online from observed slot rewards~\cite{sutton1998reinforcement,uprety2021reinforcement}. Liu et al.~\cite{liu2024smart} built a deep reinforcement learning (DRL) controller for this task by pairing a convolutional neural network (CNN) with an action-indexed differentiable neural dictionary (DND)~\cite{pritzel2017neural}. Our simulator builds directly on their setup.
+
+An optical reconfigurable intelligent surface (RIS) steers room light by tilting small mirrors~\cite{abdelhady2021visible,aboagye2023ris,ndjiongue2021toward}. At any moment, each mirror has one physical orientation, so it reflects light from every ceiling fixture at once~\cite{abdelhady2021visible,aboagye2021intelligent}. Tilting a mirror toward Bob changes both the data link and any jamming paths hitting that mirror. We wanted to see if learning the mirror setting during training gives better performance than simply aiming the mirrors at Bob and learning only the jammer weights.
+
+Letting the agent choose mirror states makes the search space five times larger for the same training budget~\cite{dulacarnold2015deep}. Four jammers with five levels each make 625 weight vectors. Combining those with five states of a six-facet specular RIS creates 3,125 actions. We tested no RIS, fixed Bob-aligned reflection, and joint control in one stationary room with fixed, known receiver positions. All three setups shared the same CNN model and the same ten seeds across 2,000, 5,000, and 10,000 training slots (90 runs in total).
+
+At 10,000 slots, joint control did not beat fixed alignment on utility by a statistically significant margin. Checking every discrete action on the nominal grid showed why fixed alignment held up so well: it already includes actions that hit both the maximum utility and the maximum modeled secrecy rate. To check how tightly these trained policies fit that single room layout, we tested all frozen policies in four changed rooms without retraining and compared their utility against each room's discrete grid optimum. We also built a separate four-level pulse-amplitude modulation (4-PAM) current-domain check to test secrecy under a direct bit error rate (BER) limit at Bob.
+
+\section{Related Work and Research Gap}
+Wyner's wiretap model defines secrecy using the rate gap between Bob and Eve~\cite{wyner1975wire,barros2006secrecy,bloch2008wireless}. In optical intensity channels, signals must stay nonnegative and stay within LED power limits~\cite{lapidoth2009capacity}. Mostafa and Lampe showed how multiple luminaires can shape data and jamming light across a room~\cite{mostafa2014securing,mostafa2015physical}. Later studies covered secure transmitter optimization~\cite{shen2016secrecy}, multiuser VLC networks~\cite{yin2018physical}, and optical jamming for space-shift keying~\cite{zaid2015improved,wang2018optical}. Other indoor work used coordinated beamforming~\cite{ma2018coordinated} and rate splitting~\cite{xing2022energy} to manage interference and energy use, while free-space links have also used artificial noise~\cite{sikri2021artificial}. For indoor rooms like ours, simultaneous beamforming and jamming~\cite{cho2019enhancement} is the closest transmitter-side comparison. The interference reaching each detector depends on where it sits and its field of view~\cite{pathak2015visible,arfaoui2020physical,chen2020statistical}.
+
+Adding an optical RIS gives a second way to shape those paths, alongside detector orientation and field of view~\cite{kahn1997wireless}. Work on mirror arrays, metasurfaces, and tunable liquid crystals shows how reflected or refracted light can be steered inside a room~\cite{abdelhady2021visible,ndjiongue2021toward,ndjiongue2021reconfigurable,aboagye2021intelligent,aboagye2023ris}. Sun et al.~\cite{sun2022joint} studied joint resource control in RIS-assisted VLC, and Qian et al.~\cite{qian2021secure} focused on secrecy. Qian et al.\ used particle swarm optimization to pick reflected spot locations and compared their design against mirrors aimed at Bob and against having no reflecting surface. Comparing against fixed alignment matters because it isolates what steering adds once the mirror surface is already there.
+
+Reinforcement learning has been used for both VLC secrecy and downlink interference control~\cite{xiao2019deep,xiao2020reinforcement}. Saifaldeen et al.~\cite{saifaldeen2022drl} used a continuous deep deterministic policy gradient method for moving users over roughly 100,000 iterations, and Liu et al.~\cite{liu2026oris} used an inverse pre-reflection model for multiuser secrecy. Our work starts from the discrete CNN-DND controller of Liu et al.~\cite{liu2024smart}. Adding a five-state RIS multiplies the action count by five. Standard tabular Q-learning bounds~\cite{jaakkola1994convergence,jin2018qlearning} do not say how many slots a CNN with episodic memory~\cite{mnih2015human,pritzel2017neural,dulacarnold2015deep} needs once the discrete action set grows that way.
+
+We ask whether joint control beats fixed receiver alignment when both use the exact same CNN capacity, training budget, and stationary room. Scanning all grid actions gives that test a baseline ceiling: we can see whether steering the mirror helps in a room before measuring how close a trained agent gets to the best option. There is also an asymmetry issue in the baseline BER expression~\cite{liu2024smart}. Flipping the signs of all jammer weights does not change the distribution of symmetric independent jamming, yet it alters the output of that formula. We therefore checked secrecy under a receiver error limit in a separate current-domain 4-PAM simulation.
+
+\section{System Model and Problem Formulation}
+Alice sends the data signal, and four ceiling fixtures send a shared jamming waveform using separate weights. Fig.~\ref{fig:system} shows the direct and reflected paths from each fixture to Bob and Eve. Fig.~\ref{fig:controller} shows how the DRL agent picks the jammer weights and, in joint control, the mirror configuration.
+
+\begin{figure}[!hb]
+\centering\includegraphics[width=\columnwidth]{figures/fig_system_model.pdf}
+\caption{Indoor VLC wiretap channel with a six-facet optical RIS. Dashed arrows show Alice's direct links to Bob and Eve. Dotted arrows show direct jamming links. The solid path illustrates reflection from Alice to Bob. The model evaluates reflections from every fixture to both receivers under the same mirror configuration.}
+\label{fig:system}
+\end{figure}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.94\textwidth]{figures/fig_control_workflow.pdf}
+\caption{Controller for friendly jamming and optical RIS selection. Solid arrows trace one control slot. Dashed arrows show updates made only during training. During the 1,000-slot evaluation, the controller selects actions greedily with the CNN and action dictionaries frozen.}
+\label{fig:controller}
+\end{figure*}
+
+\subsection{Room Geometry and Threat Model}
+The room is $5.0 \times 5.0 \times 3.0$ m. Alice sits at the center of the ceiling, $(2.5, 2.5, 3.0)$ m, and the four friendly jammers sit at $(1.5, 1.5, 3.0)$, $(1.5, 3.5, 3.0)$, $(3.5, 1.5, 3.0)$, and $(3.5, 3.5, 3.0)$ m. Each fixture holds four downward-facing Lambertian LEDs. Bob and Eve have upward-facing photodetectors at $(1.8, 1.6, 0.85)$ and $(3.2, 3.4, 0.85)$ m. The center of the optical RIS is at $(2.5, 0.25, 2.6)$ m near the south wall, with its flat normal pointing into the room along the positive $y$-axis.
+
+Eve is a passive eavesdropper. The simulator uses both her position and Bob's position to build the RIS codebook, and both receivers stay still during training. Later transfer checks in Section~\ref{sec:supp} test frozen policies in other static rooms. Body blockage, receiver motion, and active jamming attacks are not included. Table~\ref{tab:params} lists all parameters shared across the three schemes.
+
+\begin{table}[t]
+\caption{Parameters Used in the VLC, RIS, and DRL Simulations}
+\label{tab:params}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Parameter & Value \\
+\midrule
+Room dimensions & $5.0 \times 5.0 \times 3.0$ m \\
+Optical bias power per LED & 1.0 W \\
+LEDs per fixture & 4 \\
+Modulation index & 0.10 (10\%) \\
+DC bias current & 1.0 A \\
+LED half-power semi-angle & $60^\circ$ \\
+Receiver field-of-view semi-angle & $60^\circ$ \\
+Concentrator refractive index & 1.5 \\
+Photodetector area & $1.0$ cm$^2$ ($10^{-4}$ m$^2$) \\
+Photodiode responsivity & 0.54 A/W \\
+Electrical-to-optical conversion & 1.0 W/A \\
+Reference noise power & $-98.79$ dBm ($1.3213 \times 10^{-13}$ W) \\
+\addlinespace[2pt]
+RIS center coordinates & $(2.5, 0.25, 2.6)$ m \\
+Facet array & $2 \times 3$ (6 facets) \\
+Facet side length & 0.1591 m \\
+Facet reflectivity & 0.85 \\
+Maximum facet tilt & $85^\circ$ \\
+\addlinespace[2pt]
+Bit error rate penalty weight & 3.5 \\
+Jammer amplitude penalty weight & 0.4 \\
+\addlinespace[2pt]
+History window length & 11 slots \\
+CNN input dimensions & $11 \times 11$ \\
+CNN parameter count & 497,000 \\
+Q-learning step size & 0.5 \\
+Discount factor & 0.5 \\
+CNN learning rate & 0.01 \\
+Minibatch size & 4 \\
+Initial exploration probability & 0.15 \\
+Minimum exploration probability & 0.02 \\
+Exploration decay factor & 0.998 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Direct and Effective Optical Channels}
+For every ceiling fixture $s \in \{A,J_1,\ldots,J_4\}$ and receiver $r \in \{B,E\}$, we first compute the direct line-of-sight optical gain inside the detector field of view (and zero outside it) using the Lambertian model~\cite{kahn1997wireless,pathak2015visible}:
+\begin{equation}
+G_{sr}^{\mathrm{dir}} = N_L\frac{(m+1)A_P}{2\pi d_{sr}^2}
+\cos^m\phi_{sr}\cos\psi_{sr}\,g_c, \quad 0 \le \psi_{sr} \le \Psi_c,
+\label{eq:los}
+\end{equation}
+where $N_L = 4$ is the LED count per fixture, $d_{sr}$ is the link distance, $\phi_{sr}$ is the emission angle relative to $-\hat{\mathbf{z}}$, $\psi_{sr}$ is the incidence angle relative to $+\hat{\mathbf{z}}$, $A_P = 10^{-4}\text{ m}^2$ is the detector area, $m = -\ln 2 / \ln(\cos\Phi_{1/2}) = 1.0$ is the Lambertian order for half-power angle $\Phi_{1/2} = 60^\circ$, and $g_c = n_0^2/\sin^2\Psi_c = 3.0$ is the concentrator gain for refractive index $n_0 = 1.5$, field-of-view angle $\Psi_c = 60^\circ$, and unity filter transmission. Multiplying once by photodiode responsivity $R_{\mathrm{PD}} = 0.54\text{ A/W}$ and electrical-to-optical factor $\eta = 1.0\text{ W/A}$ gives the electrical channel gains:
+\begin{equation}
+\begin{aligned}
+h_{sr}^{\mathrm{dir}} &= R_{\mathrm{PD}}\eta G_{sr}^{\mathrm{dir}},\\
+h_{sr}(q) &= h_{sr}^{\mathrm{dir}} + R_{\mathrm{PD}}\eta
+             \sum_{k=1}^{6} G_{srk}^{\mathrm{RIS}}(q).
+\end{aligned}
+\label{eq:effective}
+\end{equation}
+In \eqref{eq:effective}, $G_{srk}^{\mathrm{RIS}}(q)$ is the optical gain from fixture $s$ to receiver $r$ off facet $k$ under mirror state $q$. Direct and reflected optical powers add linearly because the LEDs emit incoherent light, and the resulting electrical gains enter both the data and jamming links.
+
+\subsection{Inherited Secrecy, BER, and Optimization Objective}
+To match the baseline DRL-FJ simulator~\cite{liu2024smart}, our main runs keep its rate and BER formulas unchanged. Each jammer weight vector $\mathbf{w} = [w_1, w_2, w_3, w_4]^T \in \mathcal{W}^4$ picks from five discrete levels $\mathcal{W} = \{-1.0, -0.5, 0.0, 0.5, 1.0\}$, making $|\mathcal{W}^4| = 625$ choices. With $b = \mathbf{h}_{JB}(q)^T\mathbf{w}$, $e_J = |\mathbf{h}_{JE}(q)^T\mathbf{w}|$, and signal drive current $a = \alpha I_D = 0.1\text{ A}$ (for modulation index $\alpha = 0.1$ and bias $I_D = P_T/\eta = 1.0\text{ A}$), Bob's rate term is
+\begin{equation}
+B(\mathbf{w}, q) = \frac{1}{2}\log_2\!\left(1 + \frac{2h_{AB}(q)^2 a^2}{\pi\mathrm{e}(\sigma_B^2 + 2b^2 a^2)}\right),
+\label{eq:bob}
+\end{equation}
+and Eve's leakage term for $h_{AE}(q) > 0$ and $e_J > 0$ (with $\ell = \log_2\sqrt{\mathrm{e}}$) is
+\begin{equation}
+\begin{aligned}
+L_E(\mathbf{w}, q) &= \min\!\Big\{\log_2\frac{h_{AE}(q)}{e_J} + \frac{e_J}{h_{AE}(q)}\ell,\\
+&\qquad\qquad\frac{h_{AE}(q)}{e_J}\ell\Big\}.
+\end{aligned}
+\label{eq:eve}
+\end{equation}
+The secrecy metric is $R_s(\mathbf{w}, q) = \max(0, B(\mathbf{w}, q) - L_E(\mathbf{w}, q))$ in bps/Hz; it returns $B(\mathbf{w},q)$ if $h_{AE}(q)=0$, and $0$ if $h_{AE}(q)>0$ and $e_J=0$. The baseline BER term at Bob is
+\begin{equation}
+\begin{aligned}
+p_B(\mathbf{w}, q) &= \frac{3}{4}\operatorname{erfc}\!\left(\sqrt{\frac{2P_T\big(h_{AB}(q)+b\big)^2}{5\sigma_B^2}}\right),\\
+P_T &= 1.0,
+\end{aligned}
+\label{eq:ber}
+\end{equation}
+using the numerical noise parameter $\sigma_B^2 = 10^{(-98.79-30)/10} = 1.3213\times 10^{-13}$. As explained in~\cite{liu2024smart}, negative jammer weights represent bipolar modulation around a positive DC bias rather than negative optical power. To stop negative weight sums from turning into fake reward, we apply an explicit nonnegative $\ell_1$ amplitude cost $E(\mathbf{w}) = \sum_{i=1}^{4}|w_i|$.
+
+At each slot, the controller picks jammer weights and the mirror state allowed by its operating mode. Training maximizes the expected discounted sum of slot utilities:
+\begin{equation}
+\begin{aligned}
+\max_{\pi}\quad &\mathbb{E}_{\pi}\!\left[
+   \sum_{t=0}^{\infty}\beta^t U(\mathbf{w}_t,q_t)\right]\\
+\text{subject to}\quad &\mathbf{w}_t\in\mathcal{W}^4,\quad
+   q_t\in\mathcal{Q}_{\mathrm{mode}},
+\end{aligned}
+\label{eq:opt}
+\end{equation}
+where $\beta = 0.5$ is the discount factor, $\mathcal{Q}_{\mathrm{mode}}$ is $\{0\}$ (no RIS), $\{1\}$ (fixed RIS), or $\{0,1,2,3,4\}$ (joint control), and the per-slot utility is
+\begin{equation}
+U(\mathbf{w}, q) = R_s(\mathbf{w}, q) - \delta_1 p_B(\mathbf{w}, q) - \delta_2 \sum_{i=1}^{4}|w_i|.
+\label{eq:utility}
+\end{equation}
+Here $\delta_1 = 3.5$ weights Bob's modeled BER and $\delta_2 = 0.4$ weights total jammer weight magnitude. At high signal-to-noise ratios, \eqref{eq:ber} can underflow to zero in 64-bit arithmetic, so a numerical zero alone does not prove error-free reception.
+
+\section{Finite-Aperture Optical RIS Model}
+\subsection{Specular Reflection and Power Conservation}
+Inside a $1.0 \times 0.5\text{ m}$ wall frame, six square mirrors form a $2 \times 3$ grid spaced by $1/3\text{ m}$ horizontally and $0.25\text{ m}$ vertically. Each mirror has side length $0.9\min(1/3, 0.25)/\sqrt{2} = 0.15910\text{ m}$ so adjacent mirrors never collide when tilted up to $85^\circ$ away from $+\hat{\mathbf{y}}$. That gives $0.151875\text{ m}^2$ of active mirror area with reflectivity $\rho = 0.85$.
+
+Given fixture position $\mathbf{S}$, facet center $\mathbf{M}_k$, and unit normal $\mathbf{n}_k$, the virtual image source sits at
+\begin{equation}
+\mathbf{S}'_k = \mathbf{S} - 2\big[(\mathbf{S} - \mathbf{M}_k)\cdot\mathbf{n}_k\big]\mathbf{n}_k,
+\label{eq:image}
+\end{equation}
+with its LED emission axis mirrored across the facet plane. When both $\mathbf{S}$ and the detector sit on the front side of facet $k$, rays cast from $\mathbf{S}'_k$ through the four facet corners map onto a quadrilateral on the receiver plane ($z = 0.85\text{ m}$). Clipping that footprint against the receiver's effective square aperture of area $A_P g_c$ via Sutherland-Hodgman clipping~\cite{sutherland1974reentrant} produces polygon $\mathcal{C}_{srk}$. Integrating Lambertian irradiance over $\mathcal{C}_{srk}$ with three-point triangle quadrature gives the projected receiver capture factor:
+\begin{equation}
+J_{srk} = \int_{\mathcal{C}_{srk}} \frac{m+1}{2\pi L^2} \cos^m\phi' \cos\psi'\,\mathbf{1}_{\mathrm{FOV}}\,dA,
+\label{eq:aperture}
+\end{equation}
+where $L$ is the distance from $\mathbf{S}'_k$ to each quadrature point, $\phi'$ and $\psi'$ are the reflected emission and incidence angles, $\mathbf{1}_{\mathrm{FOV}}$ flags $0 \le \psi' \le \Psi_c$, and $dA$ is the area element. At the same time, $3 \times 3$ Gauss-Legendre quadrature over mirror surface $\mathcal{T}_k$ gives the fraction of source light hitting that mirror:
+\begin{equation}
+F_{sk} = \int_{\mathcal{T}_k} \frac{m+1}{2\pi d^2} \cos^m\phi\,[\cos\theta]_+\,dA,
+\label{eq:intercept}
+\end{equation}
+where $d$ is the distance from $\mathbf{S}$ to the mirror point, $\phi$ is the LED emission angle, $\theta$ is the mirror incidence angle relative to $\mathbf{n}_k$, and $[\cdot]_+ = \max(0,\cdot)$. Because a passive mirror cannot reflect more power than it receives on a given link, the modeled path gain is capped at
+\begin{equation}
+G_{srk}^{\mathrm{RIS}}(q) = \rho N_L \min(J_{srk}, F_{sk}).
+\label{eq:bound}
+\end{equation}
+
+\subsection{Discrete RIS Codebook}
+Tilting each mirror continuously adds too many degrees of freedom, so the controller picks from a five-state discrete codebook $\mathcal{Q} = \{0,1,2,3,4\}$. Setting $q=0$ turns the RIS off ($G_{srk}^{\mathrm{RIS}} \equiv 0$). Setting $q=1$ aims all six facets from Alice toward Bob by bisecting the unit vectors from $\mathbf{M}_k$ to Alice and Bob (within the $85^\circ$ tilt cap). Setting $q=2$ steers facets round-robin from the four jammers toward Eve. Setting $q=3$ splits the array, aiming facets $1$--$3$ from Alice to Bob and facets $4$--$6$ from jammers to Eve. Setting $q=4$ leaves every facet flat along $+\hat{\mathbf{y}}$. Every fixture-to-receiver path is evaluated under the active set of six normals $\mathbf{n}_k(q)$, which automatically includes unintended reflections from jammers to Bob or from Alice to Eve.
+
+\section{Matched DRL Controller and Experimental Protocol}
+\subsection{Architecture Parity and Episodic Learning}
+All three modes run the exact same CNN-DND controller adapted from~\cite{liu2024smart}, detailed in Algorithm~\ref{alg:protocol}. At slot $t$, the agent sees four numbers from the previous slot:
+\begin{equation}
+\mathbf{s}_t = \big[p_{B,t-1},\; R_{s,t-1},\; h_{AB}(q_{t-1}),\; E_{t-1}\big]^T.
+\label{eq:state}
+\end{equation}
+Stacking the last $M = 11$ state-action pairs with $\mathbf{s}_t$ makes history vector $\boldsymbol{\phi}_t$. With no RIS and fixed RIS ($|\mathbf{a}_t| = 4$), $\boldsymbol{\phi}_t$ has $11\times 8 + 4 = 92$ entries; with joint control, adding the scaled mirror code $\tilde{q}_t = q_t/2 - 1 \in [-1, 1]$ gives $11\times 9 + 4 = 103$ entries. To prevent network size differences from skewing earlier comparisons, our protocol fixes $m_0 = 11$ for all three schemes and zero-pads both 92-entry and 103-entry histories into an $11 \times 11$ input tensor.
+
+The CNN has 20 filters of size $3\times 3$ (stride 1, ReLU) and 40 filters of size $2\times 2$ (stride 1, ReLU), which flatten into $40\times 8\times 8 = 2,560$ features before two dense layers ($2560 \to 180 \to 180$) output key $\mathbf{k}_t \in \mathbb{R}^{180}$. Every scheme has $497,000$ trainable CNN parameters. Each discrete action $a \in \mathcal{A}$ stores keys and values in an episodic dictionary $\mathcal{D}_a = \{(\mathbf{k}_j, v_j)\}$~\cite{pritzel2017neural} queried with Gaussian kernel weights $w_j = \exp(-\|\mathbf{k}_t - \mathbf{k}_j\|_2^2 / 2)$ (returning $0$ if empty). Training uses Q-learning step size $\lambda = 0.5$, discount factor $\beta = 0.5$, SGD learning rate $0.01$, and minibatch size $4$.
+
+\begin{algorithm}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.96\columnwidth}@{}}
+\toprule
+\textbf{Algorithm~\refstepcounter{algorithm}\thealgorithm\label{alg:protocol}:} Matched CNN--DND Training \& Frozen Eval.\\
+\midrule
+1: \textbf{Initialize} environment mode ($q=0$, $q=1$, or joint $q\in\mathcal{Q}$), CNN ($m_0=11$, 497k params), empty DND $\{\mathcal{D}_a\}_{a\in\mathcal{A}}$, seed $s$, $\epsilon_0=0.15$. \\
+2: \textbf{Warmup:} Execute 11 uniform random actions to populate $\boldsymbol{\phi}_{11}$. \\
+3: \textbf{for} $t = 12$ \textbf{to} $B \in \{2000, 5000, 10000\}$ \textbf{do} \\
+4: \quad Pad $\boldsymbol{\phi}_t$ to $11\times 11$ and compute key $\mathbf{k}_t = \mathrm{CNN}(\boldsymbol{\phi}_t)$. \\
+5: \quad With prob.\ $\epsilon_t = \max(0.02, 0.15 \cdot 0.998^{t-11})$, pick random $a_t \in \mathcal{A}$; else pick $\arg\max_{a \in \mathcal{A}} Q_{\mathrm{DND}}(\mathbf{k}_t, a)$. \\
+6: \quad Apply $(\mathbf{w}_t, q_t)$, update channels \eqref{eq:effective}, observe $U_t$ \eqref{eq:utility} and $\mathbf{s}_{t+1}$. \\
+7: \quad Update $\mathcal{D}_{a_t}$ with TD target $U_t + \beta \max_{a'} Q_{\mathrm{DND}}(\mathbf{k}_{t+1}, a')$; take SGD step on a 4-sample minibatch. \\
+8: \textbf{end for} \\
+9: \textbf{Frozen Evaluation:} Reset environment and $\boldsymbol{\phi}$, set $\mathrm{CNN}.\mathrm{eval}()$, $\epsilon=0$, freeze $\{\mathcal{D}_a\}$, and run 1,000 greedy slots; record mean $U$, $R_s$, $p_B$, and $E$. \\
+\bottomrule
+\end{tabular}
+\end{algorithm}
+
+\subsection{Computational Complexity and Statistical Protocol}
+Picking the greedy action at slot $t$ searches all $|\mathcal{A}|$ dictionaries, costing $O(|\mathcal{A}| \cdot \bar{M}_D \cdot d_k)$ per slot where $d_k = 180$ and $\bar{M}_D$ is average dictionary size, on top of fixed CNN forward and backward passes. Since $|\mathcal{A}_{\mathrm{joint}}| = 5|\mathcal{A}_{\mathrm{fixed}}|$, joint control scans five times as many actions at each greedy step and spreads training visits across five times as many dictionaries.
+
+We ran 90 fresh runs (3 schemes $\times$ 10 seeds $\{42,\dots,51\}$ $\times$ 3 budgets $\{2000, 5000, 10000\}$) with atomic file writes and saved checkpoints. Seeds act as the independent replicates ($n=10$, $df=9$), because the 1,000 frozen slots per run are averaged into one run score rather than treated as 1,000 independent trials. The pre-planned primary test is joint-minus-fixed utility at 10,000 slots using a two-sided paired $t$-test ($\alpha=0.05$). All other tests are exploratory; we show unadjusted 95\% confidence intervals along with post-hoc Holm step-down $p$-values across all 18 contrasts~\cite{holm1979simple} and exact 1,024-pattern sign-flip tests.
+
+\section{Results and Discussion}
+\begin{table*}[t]
+\centering
+\caption{Frozen evaluation means $\pm$ seed-level standard error ($n=10$). Coverage is mean distinct training actions divided by each scheme's action count. Recorded elapsed training time excludes evaluation.}
+\label{tab:results}
+\begin{tabular}{rlrrrr}
+\toprule
+Slots & Scheme & Utility & Secrecy metric (bps/Hz) & Coverage (\%) & Time (s)\\
+\midrule
+\input{results_rows.tex}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.78\textwidth]{figures/fig1_budget_convergence.pdf}
+\caption{Frozen evaluation performance versus training budget. Error bars denote 95\% Student's $t$ intervals across ten matched seeds; connecting lines link independent budget runs rather than single-run learning curves.}
+\label{fig:budget}
+\end{figure*}
+
+\subsection{Primary Comparison: Joint vs. Fixed RIS}
+Table~\ref{tab:results} and Fig.~\ref{fig:budget} show the frozen evaluation scores across all 90 runs. At 10,000 training slots, fixed RIS ($q=1$) gets mean utility $0.7056 \pm 0.0632$ and secrecy metric $1.5656 \pm 0.0766\text{ bps/Hz}$. Joint RIS/FJ gets mean utility $0.7239 \pm 0.0784$ and secrecy metric $1.4839 \pm 0.0598\text{ bps/Hz}$. As Table~\ref{tab:paired} and Fig.~\ref{fig:paired} show, the paired utility difference (joint minus fixed) is $+0.0183$ with a 95\% confidence interval of $[-0.1677, 0.2043]$ ($t=0.223$, $p=0.8289$). That interval spans wide negative and positive values, so we cannot claim that joint control is better or that the two are equivalent.
+
+On secrecy at 10,000 slots, fixed RIS averages $0.0817\text{ bps/Hz}$ higher than joint control (joint minus fixed $-0.0817$, 95\% CI $[-0.2996, 0.1362]$, $p=0.4182$). Why utility leans slightly toward joint control while secrecy leans toward fixed alignment comes directly from \eqref{eq:utility}: utility penalizes total jammer amplitude, and joint runs ended with lower average jammer cost ($1.90$ vs.\ $2.15$ for fixed RIS), trading secrecy rate for a smaller weight penalty.
+
+\begin{table*}[t]
+\centering
+\caption{Paired contrasts at 10,000 slots ($n=10$, $df=9$). All $p$-values are two-sided and unadjusted. Only joint-minus-fixed utility is primary.}
+\label{tab:paired}
+\begin{tabular}{llrrr}
+\toprule
+Contrast & Metric & Mean difference & 95\% confidence interval & $p$\\
+\midrule
+\input{paired_rows.tex}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.68\textwidth]{figures/fig2_budget_paired_differences.pdf}
+\caption{Paired seed-level differences (joint minus fixed) with 95\% Student's $t$ confidence intervals across all three budgets. Every interval includes zero.}
+\label{fig:paired}
+\end{figure*}
+
+\subsection{Comparison with No RIS and Multiplicity Sensitivity}
+Compared with having no RIS ($U=0.5005$, $R_s=1.3205\text{ bps/Hz}$), fixed RIS at 10,000 slots raises utility by $+0.2051$ (95\% CI $[0.1220, 0.2881]$, unadjusted $p=0.00034$) and secrecy by $+0.2451\text{ bps/Hz}$ (95\% CI $[0.0999, 0.3902]$, $p=0.00409$). Joint control raises utility over no RIS by $+0.2234$ (95\% CI $[0.0394, 0.4074]$, $p=0.02261$), while its secrecy gap ($+0.1634\text{ bps/Hz}$, 95\% CI $[-0.0226, 0.3494]$, $p=0.07818$) crosses zero. Without a RIS, all ten seeds converge to the same mean across all three budgets, and joint control gives identical means at 2,000 and 5,000 slots. Giving an agent more slots does not always improve every seed.
+
+Because we checked 18 secondary contrasts (3 budgets $\times$ 3 scheme pairs $\times$ 2 metrics), Table~\ref{tab:robustness} reports Holm-adjusted $p$-values and exact 1,024-pattern sign-flip $p$-values across that family. Fixed-minus-no-RIS utility stays below $0.05$ under Holm-$t$ ($p=0.00614$) but rises to $p=0.07031$ under Holm sign-flip, and its secrecy $p$-value shifts to $0.06956$ under Holm-$t$. Joint-minus-no-RIS utility ($p=0.31661$) and secrecy ($p=1.00000$) do not survive family-wise correction.
+
+\begin{table*}[t]
+\centering
+\caption{Post-hoc statistical sensitivity at 10,000 training slots. Holm corrections span all 18 contrasts across three budgets; sign-flip values enumerate all 1,024 sign patterns.}
+\label{tab:robustness}
+\begin{tabular}{llrrrr}
+\toprule
+Contrast & Metric & $t$-test $p$ & Holm $p$ & Sign-flip $p$ & Holm sign-flip $p$\\
+\midrule
+\input{release_statistics_rows.tex}
+\end{tabular}
+\end{table*}
+
+\subsection{Finite-Grid Ceiling, Exploration Coverage, and Runtime}
+Checking all 3,125 discrete actions in the nominal room shows that $q=1$ hits both the global finite-grid maximum utility ($U^* = 0.995914$) and the global maximum secrecy ($R_s^* = 1.841295\text{ bps/Hz}$). Because fixed RIS ($q=1$) already contains both discrete optima, joint control has no higher ceiling to reach on this room grid and can only lose ground if search falls short.
+
+Fig.~\ref{fig:coverage} plots distinct actions visited during training and modal RIS choices during evaluation. Across 2,000, 5,000, and 10,000 slots, joint control tries only $133.0$ (4.26\%), $191.4$ (6.12\%), and $284.8$ (9.11\%) distinct actions, leaving more than 90\% of its 3,125 choices untouched. Fixed RIS and no RIS visit 41.30\% and 45.36\% of their 625 actions by 10,000 slots. Six joint seeds settle on $q=1$, while four land on suboptimal settings ($q=2, 3,$ or $4$). Low action coverage lines up with that shortfall, though coverage logs alone cannot isolate causation without testing different exploration schedules. Wall-clock training times at 10,000 slots (Fig.~\ref{fig:time}) averaged 1,781.7~s (no RIS), 1,608.2~s (fixed RIS), and 1,632.2~s (joint) under shared background worker runs, so those timings reflect concurrent execution rather than dedicated benchmarks.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.70\textwidth]{figures/fig3_budget_coverage_and_q.pdf}
+\caption{Training action-space coverage (left) and modal evaluation RIS configuration counts across ten seeds per budget for joint control (right).}
+\label{fig:coverage}
+\end{figure*}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.72\columnwidth]{figures/fig4_computational_scaling.pdf}
+\caption{Recorded mean elapsed training time per run across training budgets under concurrent worker execution.}
+\label{fig:time}
+\end{figure}
+
+\section{Supplementary Geometry and Channel Checks}
+\label{sec:supp}
+\subsection{Geometric Sensitivity and Zero-Shot Policy Transfer}
+To see what happens outside the training room layout, we tested five geometries: nominal; changed positions with Bob at $(2.0,3.0,0.85)\text{ m}$ and Eve at $(3.5,1.5,0.85)\text{ m}$; swapped nominal Bob and Eve positions; nearby Eve at $(1.9,1.7,0.85)\text{ m}$; and colocated Bob and Eve at nominal Bob. Fig.~\ref{fig:spatial} maps the secrecy surface across a $21 \times 21$ floor grid for $q=1$ and the nominal optimal jammer vector $\mathbf{w} = [0, 0, -0.5, 1.0]^T$. Secrecy falls sharply once Eve moves close to Bob or Bob enters heavy jamming or leaves a luminaire field of view. Table~\ref{tab:geometryoracle} gives the 3,125-action grid optimum for each room: $q^*$ moves from $q=1$ (nominal) to $q=2$ when Bob and Eve trade places, and drops to zero utility when Eve sits near or on top of Bob.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.58\textwidth]{figures/fig_spatial_secrecy.pdf}
+\caption{Simulated spatial secrecy metric distribution ($21\times 21$ grid, $z=0.85\text{ m}$) under fixed RIS alignment ($q=1$) and nominal optimal jammer vector $\mathbf{w}=[0,0,-0.5,1.0]^T$: (a) Eve position sweep with Bob fixed at $(1.8,1.6,0.85)\text{ m}$; (b) Bob position sweep with Eve fixed at $(3.2,3.4,0.85)\text{ m}$.}
+\label{fig:spatial}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Finite-grid oracle utility at the historical noise parameter across five geometries. These represent attainable discrete optima, not learned policies.}
+\label{tab:geometryoracle}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Geometry & No RIS & Fixed & Joint & $q^*$\\
+\midrule
+\input{release_geometry_rows.tex}
+\end{tabular}
+\end{table}
+
+We next ran zero-shot transfer tests by running the 30 nominal 10,000-slot policies for 200 frozen slots in each altered layout, with the RIS codebook updated to the new coordinates (Fig.~\ref{fig:transfer}). Without retraining, the nominal policies fail badly. In the changed-positions room, all three modes average negative utility ($-0.7876$ to $-0.5608$), missing same-room grid optima by 1.60 to 1.83 units. When Bob and Eve swap spots, secrecy drops to zero across every trained scheme because none of the nominal policies switches to $q=2$. When Bob and Eve sit at the same coordinates, oracle utility is zero while frozen policies still fire the jammers and end with negative utility ($-0.86$ to $-0.76$).
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.56\textwidth]{figures/fig_release_geometry_transfer.pdf}
+\caption{Nominal evaluation and zero-shot transfer of nominal-trained 10,000-slot policies across five geometries (left) and optimality gaps against same-geometry discrete oracles (right).}
+\label{fig:transfer}
+\end{figure*}
+
+\subsection{Consistent Current-Domain 4-PAM Diagnostic}
+Because $(h_{AB}+b)^2$ in \eqref{eq:ber} breaks sign-inversion symmetry for independent symmetric jamming, we checked physical feasibility with a separate current-domain 4-PAM model. Equiprobable Gray-labeled symbols $X \in \{-A,-A/3,A/3,A\}$ ($A=\alpha I_D$) see uniform jamming $J \sim \mathcal{U}[-A, A]$ independent of $X$ and Gaussian noise $\sigma_r^2 = V_{\mathrm{ref}}10^{-s/10}$, anchored by $V_{\mathrm{ref}} = (5/9)(h_{AB,\mathrm{ref}}^{\mathrm{dir}}A)^2$ for reference SNR $s \in \{10, 20, 30\}\text{ dB}$. For effective jammer half-width $b_r = A|\mathbf{h}_{Jr}(q)^T\mathbf{w}| > 0$, the conditional received density is
+\begin{equation}
+p_r(y \mid x) = \frac{1}{2b_r\sigma_r}\int_{-b_r}^{b_r}
+\varphi\!\left(\frac{y - h_{Ar}(q)x - u}{\sigma_r}\right)du,
+\label{eq:diagnosticdensity}
+\end{equation}
+where $\varphi(z) = (2\pi)^{-1/2}e^{-z^2/2}$ is the standard normal density (reducing to a plain Gaussian when $b_r = 0$). Using the discrete-input mutual information
+\[
+I_r = \frac{1}{4}\sum_{m=0}^3 \int_{-\infty}^{\infty} p_r(y\mid x_m)\log_2\frac{p_r(y\mid x_m)}{p_r(y)}\,dy
+\]
+with marginal $p_r(y)=\frac{1}{4}\sum_{m=0}^3 p_r(y\mid x_m)$, the diagnostic secrecy rate is $R_{\mathrm{diag}} = [I_B - I_E]_+$ (capped at 2 bits per real channel use). Using decision boundaries $(\tau_0,\dots,\tau_4) = (-\infty,\allowbreak -2h_{AB}(q)A/3,\allowbreak 0,\allowbreak 2h_{AB}(q)A/3,\allowbreak \infty)$ and Gray labels $\boldsymbol{\beta}_m \in \{00,01,11,10\}$, Bob's uncoded midpoint-decision BER is
+\begin{equation}
+P_{b,B} = \frac{1}{8}\sum_{m,n=0}^{3} d_H(\boldsymbol{\beta}_m, \boldsymbol{\beta}_n)
+\int_{\tau_n}^{\tau_{n+1}} p_B(y \mid x_m)\,dy,
+\label{eq:diagnosticber}
+\end{equation}
+where $d_H(\boldsymbol{\beta}_m, \boldsymbol{\beta}_n)$ is the Hamming distance.
+
+Table~\ref{tab:calibrated} and Fig.~\ref{fig:calibrated} show the grid maxima of $R_{\mathrm{diag}}$ that meet $P_{b,B} \le 10^{-3}$. At 10~dB reference SNR, no discrete action passes the BER constraint in any layout. At 20~dB and 30~dB, positive QoS-feasible secrecy appears in both the nominal room ($1.6586$--$1.6673$ bits/use at 20~dB) and the changed-positions room ($1.7009$--$1.7315$ bits/use at 20~dB), while colocation stays at $0.0000$ bits/use across every SNR.
+
+\begin{table}[t]
+\centering
+\caption{Current-domain finite-grid maximum $R_{\mathrm{diag}}$ (bits/channel use) subject to $P_{b,B} \le 10^{-3}$. Dashes indicate QoS infeasibility.}
+\label{tab:calibrated}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Geometry & SNR (dB) & No RIS & Fixed $q=1$ & Joint\\
+\midrule
+\input{release_calibrated_rows.tex}
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.60\textwidth]{figures/fig_release_calibrated.pdf}
+\caption{QoS-feasible current-domain finite-grid optima under the consistent 4-PAM channel diagnostic. Missing points indicate $P_{b,B} > 10^{-3}$ across all candidate actions.}
+\label{fig:calibrated}
+\end{figure*}
+
+\section{Limitations and Reproducibility}
+Several limits apply to these tests. All 90 training runs used one static room layout, exact known coordinates for Eve, and a five-state mirror codebook. Continuous actor-critic methods~\cite{saifaldeen2022drl}, moving receivers, and noisy channel estimates are not covered here. Our utility formula also leaves out mirror switching delay, actuator energy, and optical diffraction. Alongside that, the main simulator keeps the rate and BER formulas from~\cite{liu2024smart}, including its watt-scaled noise convention and floating-point BER underflow, so these runs do not claim exact reproduction of~\cite{liu2024smart}.
+
+To keep every number checkable, we saved all 90 run logs, CNN weights, DND dictionaries, and analysis scripts. All 98 tests in our implementation suite passed, and replaying all 90 saved policies across 1,000 greedy slots each ($360,000$ stored metric values across utility, secrecy, BER, and amplitude cost) matched logged numbers within $10^{-10}$ absolute tolerance.
+
+\section{Conclusion}
+We compared fixed Bob-aligned optical RIS against joint RIS and friendly-jamming control in indoor VLC using matched networks and matched training budgets. Across 90 runs from 2,000 to 10,000 slots, enlarging the discrete action set from 625 to 3,125 actions did not produce a statistically significant utility gain over fixed alignment ($p=0.8289$). Fixed alignment also gave a higher mean secrecy metric ($1.5656$ vs.\ $1.4839\text{ bps/Hz}$) and outperformed the no-RIS setup ($p=0.00034$ unadjusted). Checking the full discrete grid shows why: aiming the mirrors at Bob already sits on the nominal finite-grid optimum. Zero-shot transfer tests also show that policies trained in one fixed room degrade sharply if Bob or Eve moves without retraining. For stationary indoor links, keeping RIS alignment fixed or updating it slowly while focusing fast DRL updates on jammer weights saves exploration budget; dynamic receivers and continuous-action control remain untested here.
+
+\section*{Data, Code, and AI Assistance}
+All raw run files, analysis scripts, grid check outputs, and verification logs sit in the project reproducibility archive, with saved policy weights tracked by integrity hashes. Codex and Antigravity assisted with experiment scripts, verification checks, and text drafting; the authors hold full responsibility for the method, scientific claims, and final manuscript.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
