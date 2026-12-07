@@ -42,3 +42,4 @@ manuscript/research_draft_v2/*.toc
 # OS thumbnails and metadata
 .DS_Store
 Thumbs.db
+~$*.doc*

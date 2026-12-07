@@ -104,32 +104,37 @@ def main():
     (OUT/'paired_rows.tex').write_text('\n'.join(rows)+'\n\\bottomrule\n',encoding='utf-8')
     plt.rcParams.update({'font.size':9,'axes.spines.top':False,'axes.spines.right':False})
     colors=['#777777','#1976a3','#d37620']
-    def save(fig,name):
-        fig.tight_layout()
+    def save(fig,name,rect=None):
+        if rect is not None:
+            fig.tight_layout(rect=rect)
+        else:
+            fig.tight_layout()
         for ext in ['png','pdf']: fig.savefig(OUT/'figures'/f'{name}.{ext}',dpi=220,bbox_inches='tight')
         plt.close(fig)
-    fig,axes=plt.subplots(1,2,figsize=(7.0,2.65))
+    fig,axes=plt.subplots(1,2,figsize=(7.0,2.80))
     for ax,m,label in zip(axes,['utility','secrecy_rate'],['Evaluation utility','Secrecy metric (bps/Hz)']):
         for s,l,c in zip(SCHEMES,LABELS,colors):
             rr=[r for r in results if r['scheme']==s]
             ax.errorbar(BUDGETS,[r[m]['mean'] for r in rr],yerr=[stats.t.ppf(.975,9)*r[m]['se'] for r in rr],marker='o',capsize=3,label=l,color=c)
         ax.set(xlabel='Training slots',ylabel=label,xticks=BUDGETS);ax.grid(alpha=.18)
-    axes[0].legend(fontsize=7)
-    save(fig,'fig1_budget_convergence')
+    handles, leg_labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, leg_labels, loc='upper center', ncol=3, frameon=False, fontsize=8.5, bbox_to_anchor=(0.52, 1.01))
+    save(fig,'fig1_budget_convergence',rect=[0,0,1,0.90])
     fig,axes=plt.subplots(1,2,figsize=(7,2.65))
     for ax,m,label in zip(axes,['utility','secrecy_rate'],['Joint minus fixed utility','Joint minus fixed secrecy (bps/Hz)']):
         rr=[r for r in contrasts if r['numerator']=='joint_ris' and r['denominator']=='fixed_ris']
         ax.errorbar(BUDGETS,[r[m]['mean'] for r in rr],yerr=[stats.t.ppf(.975,9)*r[m]['se'] for r in rr],marker='o',capsize=3,color=colors[2]);ax.axhline(0,color='gray',lw=.8);ax.set(xlabel='Training slots',ylabel=label,xticks=BUDGETS);ax.grid(alpha=.18)
     save(fig,'fig2_budget_paired_differences')
-    fig,axes=plt.subplots(1,2,figsize=(7,2.65))
+    fig,axes=plt.subplots(1,2,figsize=(7.1,2.75))
     for s,l,c in zip(SCHEMES,LABELS,colors):
         rr=[r for r in results if r['scheme']==s];axes[0].plot(BUDGETS,[r['coverage_percent'] for r in rr],'-o',label=l,color=c)
-    axes[0].set(xlabel='Training slots',ylabel='Distinct actions visited (%)',xticks=BUDGETS);axes[0].legend(fontsize=7)
+    axes[0].set(xlabel='Training slots',ylabel='Distinct actions visited (%)',xticks=BUDGETS);axes[0].legend(fontsize=7.5)
     bottom=np.zeros(3)
     for q in range(5):
         counts=np.array([r['chosen_q'].count(q) for r in results if r['scheme']=='joint_ris']);axes[1].bar(range(3),counts,bottom=bottom,label=f'q={q}');bottom+=counts
-    axes[1].set(xticks=range(3),xticklabels=['2,000','5,000','10,000'],xlabel='Training slots',ylabel='Joint evaluation modal q (seeds)',ylim=(0,10));axes[1].legend(fontsize=7,ncol=5,loc='upper center',bbox_to_anchor=(.5,1.18),frameon=False)
-    save(fig,'fig3_budget_coverage_and_q')
+    axes[1].set(xticks=range(3),xticklabels=['2,000','5,000','10,000'],xlabel='Training slots',ylabel='Joint evaluation modal q (seeds)',ylim=(0,10))
+    axes[1].legend(fontsize=7.5,ncol=5,loc='upper center',bbox_to_anchor=(.52,1.20),frameon=False,handlelength=1.3,columnspacing=0.9)
+    save(fig,'fig3_budget_coverage_and_q',rect=[0,0,1,0.95])
     fig,ax=plt.subplots(figsize=(3.5,2.5))
     for s,l,c in zip(SCHEMES,LABELS,colors):
         rr=[r for r in results if r['scheme']==s];ax.plot(BUDGETS,[r['training_seconds']['mean'] for r in rr],'-o',label=l,color=c)
