@@ -152,7 +152,7 @@ G.~Dulac-Arnold, R.~Evans, H.~van Hasselt, P.~Sunehag, T.~Lillicrap, J.~Hunt,
 \bibitem{barros2006secrecy}
 J.~Barros and M.~R.~D. Rodrigues, ``{Secrecy Capacity of Wireless Channels},''
   in \emph{Proc. IEEE International Symposium on Information Theory (ISIT)},
-  2006, pp. 922--926.
+  2006, pp. 356--360.
 
 \bibitem{lapidoth2009capacity}
 A.~Lapidoth, S.~M. Moser, and M.~A. Wigger, ``{On the Capacity of Free-Space
@@ -244,19 +244,24 @@ T.~Jaakkola, M.~I. Jordan, and S.~P. Singh, ``{On the Convergence of Stochastic
 \bibitem{jin2018qlearning}
 C.~Jin, Z.~Allen-Zhu, S.~Bubeck, and M.~I. Jordan, ``{Is Q-Learning Provably
   Efficient?}'' in \emph{Proc. Advances in Neural Information Processing
-  Systems (NeurIPS)}, 2018, pp. 4868--4878.
+  Systems (NeurIPS)}, 2018, pp. 4863--4873.
 
 \bibitem{mnih2015human}
-V.~Mnih, K.~Kavukcuoglu, D.~Silver \emph{et~al.}, ``{Human-level control
-  through deep reinforcement learning},'' \emph{Nature}, vol. 518, no. 7540,
-  pp. 529--533, 2015.
+V.~Mnih, K.~Kavukcuoglu, D.~Silver, A.~A. Rusu, J.~Veness, M.~G. Bellemare,
+  A.~Graves, M.~Riedmiller, A.~K. Fidjeland, G.~Ostrovski, S.~Petersen,
+  C.~Beattie, A.~Sadik, I.~Antonoglou, H.~King, D.~Kumaran, D.~Wierstra,
+  S.~Legg, and D.~Hassabis, ``{Human-level control through deep reinforcement
+  learning},'' \emph{Nature}, vol. 518, no. 7540, pp. 529--533, 2015.
 
 \bibitem{sutherland1974reentrant}
 I.~E. Sutherland and G.~W. Hodgman, ``{Reentrant Polygon Clipping},''
   \emph{Communications of the ACM}, vol.~17, no.~1, pp. 32--42, 1974.
 
 \bibitem{holm1979simple}
+\BIBentryALTinterwordspacing
 S.~Holm, ``{A Simple Sequentially Rejective Multiple Test Procedure},''
   \emph{Scandinavian Journal of Statistics}, vol.~6, no.~2, pp. 65--70, 1979.
+  [Online]. Available: \url{https://www.jstor.org/stable/4615733}
+\BIBentrySTDinterwordspacing
 
 \end{thebibliography}
