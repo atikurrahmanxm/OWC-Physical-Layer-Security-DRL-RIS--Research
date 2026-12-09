@@ -16,7 +16,7 @@
 \author{Atikur~Rahman, Md~Samiur~Rahman~Tanim,\\
 Mahidul~Ahasan, and Md~Amit~Hasan~Robi%
 \thanks{A.~Rahman, M.~S.~R.~Tanim, M.~Ahasan, and M.~A.~H.~Robi are with the Department of Computer Science and Engineering, Assam down town University, Guwahati 781026, Assam, India (e-mail: \mbox{\href{mailto:atikurrahmanxm@gmail.com}{atikurrahmanxm@gmail.com}}, \mbox{\href{mailto:msrtanim@gmail.com}{msrtanim@gmail.com}}, \mbox{\href{mailto:mahidulahasan135@gmail.com}{mahidulahasan135@gmail.com}}, \mbox{\href{mailto:mdamithasanrobi10@gmail.com}{mdamithasanrobi10@gmail.com}}).}%
-\thanks{Project guide: Dr.~Rima~Deka, Department of Electronics, Assam down town University.}}
+\thanks{Supervisor: Dr.~Rima~Deka, Department of Electronics, Assam down town University.}}
 
 \maketitle
 
@@ -395,9 +395,6 @@ To keep every number checkable, we saved all 90 run logs, CNN weights, DND dicti
 
 \section{Conclusion}
 We compared fixed Bob-aligned optical RIS against joint RIS and friendly-jamming control in indoor VLC using matched networks and matched training budgets. Across 90 runs from 2,000 to 10,000 slots, enlarging the discrete action set from 625 to 3,125 actions did not produce a statistically significant utility gain over fixed alignment ($p=0.8289$). Fixed alignment also gave a higher mean secrecy metric ($1.5656$ vs.\ $1.4839\text{ bps/Hz}$) and outperformed the no-RIS setup ($p=0.00034$ unadjusted). Checking the full discrete grid shows why: aiming the mirrors at Bob already sits on the nominal finite-grid optimum. Zero-shot transfer tests also show that policies trained in one fixed room degrade sharply if Bob or Eve moves without retraining. For stationary indoor links, keeping RIS alignment fixed or updating it slowly while focusing fast DRL updates on jammer weights saves exploration budget; dynamic receivers and continuous-action control remain untested here.
-
-\section*{Data, Code, and AI Assistance}
-All raw run files, analysis scripts, grid check outputs, and verification logs sit in the project reproducibility archive, with saved policy weights tracked by integrity hashes. Codex and Antigravity assisted with experiment scripts, verification checks, and text drafting; the authors hold full responsibility for the method, scientific claims, and final manuscript.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

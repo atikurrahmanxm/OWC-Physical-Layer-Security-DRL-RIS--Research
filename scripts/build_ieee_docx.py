@@ -72,6 +72,22 @@ def sanitize_tex_for_pandoc(expr: str) -> str:
     return s.strip()
 
 
+def normalize_word_display_expr(expr: str) -> str:
+    """Unwrap column-forced aligned splits for Eqs. (4) and (5) so Word centers them cleanly on 1 line."""
+    s = expr.strip()
+    if r"\label{eq:eve}" in s and r"\begin{aligned}" in s:
+        return (
+            r"L_E(\mathbf{w}, q) = \min\!\left\{\log_2\frac{h_{AE}(q)}{e_J} + "
+            r"\frac{e_J}{h_{AE}(q)}\ell,\, \frac{h_{AE}(q)}{e_J}\ell\right\}.\label{eq:eve}"
+        )
+    if r"\label{eq:ber}" in s and r"\begin{aligned}" in s:
+        return (
+            r"p_B(\mathbf{w}, q) = \frac{3}{4}\operatorname{erfc}\!\left(\sqrt{"
+            r"\frac{2P_T\big(h_{AB}(q)+b\big)^2}{5\sigma_B^2}}\right), \qquad P_T = 1.0,\label{eq:ber}"
+        )
+    return s
+
+
 def batch_convert_math(display_exprs: list[str], inline_exprs: list[str]) -> tuple[dict[str, etree._Element], dict[str, etree._Element]]:
     """Convert all display & inline LaTeX math expressions to native Word OMML via Pandoc."""
     pandoc = find_pandoc()
@@ -321,6 +337,8 @@ def emit_rich_tex(
     t = re.sub(r"\\mbox\{([^}]*)\}", r"\1", t)
     t = t.replace("---", "—").replace("--", "–").replace(r"\ ", " ").replace("~", " ")
     t = t.replace(r"\%", "%").replace(r"\&", "&").replace(r"\,", " ")
+    # Keep hyphenated single-letter statistical terms ($p$-values, $t$-test) flush without OMML padding
+    t = re.sub(r"\$([A-Za-z])\$(-[A-Za-z]+)", r"\\emph{\1}\2", t)
 
     pattern = re.compile(
         r"(\$[^$]+\$|\\cite\{[^}]+\}|\\eqref\{[^}]+\}|\\ref\{[^}]+\}|\\textbf\{[^}]+\}|\\emph\{[^}]+\}|\\mathrm\{[^}]+\})"
@@ -382,9 +400,49 @@ def emit_rich_tex(
             style_run(r, size_pt=size_pt, bold=bold, italic=italic)
 
 
+def add_page_number_field(paragraph, size_pt: float = 8.5):
+    r_begin = paragraph.add_run()
+    style_run(r_begin, size_pt=size_pt)
+    fc_begin = OxmlElement("w:fldChar")
+    fc_begin.set(qn("w:fldCharType"), "begin")
+    r_begin._r.append(fc_begin)
+
+    r_instr = paragraph.add_run()
+    style_run(r_instr, size_pt=size_pt)
+    it = OxmlElement("w:instrText")
+    it.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    it.text = " PAGE "
+    r_instr._r.append(it)
+
+    r_sep = paragraph.add_run()
+    style_run(r_sep, size_pt=size_pt)
+    fc_sep = OxmlElement("w:fldChar")
+    fc_sep.set(qn("w:fldCharType"), "separate")
+    r_sep._r.append(fc_sep)
+
+    r_disp = paragraph.add_run("1")
+    style_run(r_disp, size_pt=size_pt)
+
+    r_end = paragraph.add_run()
+    style_run(r_end, size_pt=size_pt)
+    fc_end = OxmlElement("w:fldChar")
+    fc_end.set(qn("w:fldCharType"), "end")
+    r_end._r.append(fc_end)
+
+
 def add_author_footer(section):
-    """Put IEEE author affiliation and guide note in the first-page footer so 2-column body starts on page 1."""
+    """Put IEEE author affiliation, supervisor note, and Page 1 top-right page number."""
     section.different_first_page_header_footer = True
+    section.header_distance = Inches(0.38)
+    section.footer_distance = Inches(0.45)
+
+    for hdr in (section.first_page_header, section.header):
+        hp = hdr.paragraphs[0]
+        hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        hp.paragraph_format.space_before = Pt(0)
+        hp.paragraph_format.space_after = Pt(0)
+        add_page_number_field(hp, size_pt=8.5)
+
     footer = section.first_page_footer
     p1 = footer.paragraphs[0]
     p1.paragraph_format.space_before = Pt(4)
@@ -408,7 +466,7 @@ def add_author_footer(section):
     p2.paragraph_format.space_before = Pt(0)
     p2.paragraph_format.space_after = Pt(0)
     p2.paragraph_format.first_line_indent = Inches(0.12)
-    r2 = p2.add_run("Project guide: Dr. Rima Deka, Department of Electronics, Assam down town University.")
+    r2 = p2.add_run("Supervisor: Dr. Rima Deka, Department of Electronics, Assam down town University.")
     style_run(r2, size_pt=8.0)
 
 
@@ -419,19 +477,22 @@ def set_cols(section, num_cols: int):
     if not cols:
         sectPr.append(cols_el)
     cols_el.set(qn("w:num"), str(num_cols))
-    cols_el.set(qn("w:space"), "288")  # 0.2 inch
+    cols_el.set(qn("w:space"), "240")  # ~0.167 inch matching IEEEtran
 
 
-def setup_page(section, num_cols: int = 1, suppress_footer: bool = True):
+def setup_page(section, num_cols: int = 1, suppress_footer: bool = True, margin_v: float = 0.68, margin_h: float = 0.625):
     section.page_width = Inches(8.5)
     section.page_height = Inches(11.0)
-    section.top_margin = Inches(0.75)
-    section.bottom_margin = Inches(0.75)
-    section.left_margin = Inches(0.625)
-    section.right_margin = Inches(0.625)
+    section.top_margin = Inches(margin_v)
+    section.bottom_margin = Inches(margin_v)
+    section.left_margin = Inches(margin_h)
+    section.right_margin = Inches(margin_h)
+    section.header_distance = Inches(0.38)
+    section.footer_distance = Inches(0.45)
     set_cols(section, num_cols)
     if suppress_footer:
         section.different_first_page_header_footer = False
+        section.header.is_linked_to_previous = True
         section.footer.is_linked_to_previous = False
         section.first_page_footer.is_linked_to_previous = False
 
@@ -467,8 +528,10 @@ def parse_bbl(bbl_path: Path):
         clean = re.sub(r"\\hskip[^\\]*\\relax\s*", " ", clean)
         clean = clean.replace("------,", "A. Mostafa and L. Lampe,")
         clean = re.sub(r"\\url\{([^}]*)\}", r"@@URLSTART@@\1@@URLEND@@", clean)
-        clean = re.sub(r"\\emph\{([^}]*)\}", r"\1", clean)
-        clean = re.sub(r"\\textit\{([^}]*)\}", r"\1", clean)
+        clean = re.sub(r"\\emph\{\{([^{}]*)\}\}", r"@@ITSTART@@\1@@ITEND@@", clean)
+        clean = re.sub(r"\\emph\{([^{}]*)\}", r"@@ITSTART@@\1@@ITEND@@", clean)
+        clean = re.sub(r"\\textit\{\{([^{}]*)\}\}", r"@@ITSTART@@\1@@ITEND@@", clean)
+        clean = re.sub(r"\\textit\{([^{}]*)\}", r"@@ITSTART@@\1@@ITEND@@", clean)
         clean = clean.replace("``", "“").replace("''", "”").replace("---", "—").replace("--", "–")
         clean = clean.replace(r"\&", "&").replace(r"\%", "%").replace("~", " ").replace(r"\,", " ")
         clean = clean.replace(r"\'e", "é").replace(r"\`e", "è").replace(r"\`a", "à").replace(r"\~a", "ã")
@@ -494,6 +557,37 @@ def parse_tex_rows(filename: str) -> list[list[str]]:
     return rows
 
 
+def set_fixed_table_widths(tbl, col_widths_in: list[float]):
+    total_dxa = int(round(sum(col_widths_in) * 1440))
+    tblPr = tbl._tbl.tblPr
+    tblW = tblPr.find(qn("w:tblW"))
+    if tblW is None:
+        tblW = OxmlElement("w:tblW")
+        tblPr.insert(0, tblW)
+    tblW.set(qn("w:w"), str(total_dxa))
+    tblW.set(qn("w:type"), "dxa")
+
+    tblLayout = tblPr.find(qn("w:tblLayout"))
+    if tblLayout is None:
+        tblLayout = OxmlElement("w:tblLayout")
+        tblPr.append(tblLayout)
+    tblLayout.set(qn("w:type"), "fixed")
+
+    gridCols = tbl._tbl.tblGrid.findall(qn("w:gridCol"))
+    for j, w_in in enumerate(col_widths_in):
+        dxa = int(round(w_in * 1440))
+        if j < len(gridCols):
+            gridCols[j].set(qn("w:w"), str(dxa))
+        for row in tbl.rows:
+            tcPr = row.cells[j]._tc.get_or_add_tcPr()
+            tcW = tcPr.find(qn("w:tcW"))
+            if tcW is None:
+                tcW = OxmlElement("w:tcW")
+                tcPr.insert(0, tcW)
+            tcW.set(qn("w:w"), str(dxa))
+            tcW.set(qn("w:type"), "dxa")
+
+
 def add_equation_row(
     doc: Document,
     omath_para: etree._Element,
@@ -511,10 +605,9 @@ def add_equation_row(
     tbl = doc.add_table(rows=1, cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
+    set_fixed_table_widths(tbl, [3.10, 0.38])
     set_row_cant_split(tbl.rows[0])
     c0, c1 = tbl.rows[0].cells[0], tbl.rows[0].cells[1]
-    c0.width = Inches(3.12)
-    c1.width = Inches(0.40)
     set_cell_borders(c0)
     set_cell_borders(c1)
 
@@ -567,6 +660,17 @@ def add_ieee_table(
     tbl = doc.add_table(rows=len(rows) + 1, cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
+    tblPr = tbl._tbl.tblPr
+    if len(headers) == 2:
+        tblPr.append(
+            parse_xml(
+                f'<w:tblCellMar {nsdecls("w")}>'
+                f'<w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/>'
+                f'</w:tblCellMar>'
+            )
+        )
+    if col_widths:
+        set_fixed_table_widths(tbl, col_widths)
     tbl.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
 
     for j, h in enumerate(headers):
@@ -600,14 +704,16 @@ def add_ieee_table(
                 cell.width = Inches(col_widths[j])
             set_cell_borders(cell, top="none", bottom="single" if is_last else "none")
             p = cell.paragraphs[0]
-            p.paragraph_format.space_before = Pt(1)
-            p.paragraph_format.space_after = Pt(1)
+            p.paragraph_format.space_before = Pt(0.4 if len(headers) == 2 else 1.0)
+            p.paragraph_format.space_after = Pt(0.4 if len(headers) == 2 else 1.0)
             if keep_whole and not is_last:
                 p.paragraph_format.keep_with_next = True
             if len(headers) == 2:
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-                # Ensure Word treats pure-OMML cells (e.g. $60^\circ$) as left-aligned inline math
-                p.add_run("")
+                if j == 1 and "$" in val:
+                    # Zero-width space ensures Word renders pure-OMML cells (60°, 85°, 11x11) flush-left
+                    r_zw = p.add_run("\u200b")
+                    style_run(r_zw, size_pt=font_size)
             elif "Scheme" in headers:
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 1 else WD_ALIGN_PARAGRAPH.RIGHT
             elif "Metric" in headers or "SNR" in " ".join(headers):
@@ -720,11 +826,40 @@ def main():
         "eq:diagnosticber": ("bm_eq_diagnosticber", "14"),
         "sec:supp": ("bm_sec_supp", "VII"),
     }
+    if stem == "evaluation":
+        ref_map = {}
+        rom_list = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+        fc, tc, ec, sc = 0, 0, 0, 0
+        for blk_m in re.finditer(
+            r"(\\section\*?\{[^}]+\}|\\begin\{equation\}.*?\\end\{equation\}|"
+            r"\\begin\{figure\*?\}.*?\\end\{figure\*?\}|\\begin\{table\*?\}.*?\\end\{table\*?\})",
+            tex,
+            flags=re.S,
+        ):
+            btxt = blk_m.group(0)
+            lm = re.search(r"\\label\{([^}]+)\}", btxt)
+            if btxt.startswith(r"\section") and not btxt.startswith(r"\section*"):
+                sc += 1
+                if lm:
+                    ref_map[lm.group(1)] = (f"bm_sec_{sc}", rom_list[sc - 1])
+            elif btxt.startswith(r"\begin{figure"):
+                fc += 1
+                if lm:
+                    ref_map[lm.group(1)] = (f"bm_fig_{fc}", str(fc))
+            elif btxt.startswith(r"\begin{table"):
+                tc += 1
+                if lm:
+                    ref_map[lm.group(1)] = (f"bm_tab_{tc}", rom_list[tc - 1])
+            elif btxt.startswith(r"\begin{equation"):
+                ec += 1
+                if lm:
+                    ref_map[lm.group(1)] = (f"bm_eq_{ec}", str(ec))
 
     # Collect every display & inline math expression across expanded TeX
     disp_exprs = []
     for m in re.finditer(r"\\begin\{equation\}(.*?)\\end\{equation\}|\\\[(.*?)\\\]", expanded_tex, re.S):
-        disp_exprs.append((m.group(1) or m.group(2)).strip())
+        raw_d = (m.group(1) or m.group(2)).strip()
+        disp_exprs.append(normalize_word_display_expr(raw_d) if stem == "new_test" else raw_d)
     inl_exprs = [m.group(1) for m in re.finditer(r"\$([^$]+)\$", expanded_tex)]
     # Also add \textbf{...} or extra inline math in Algorithm 1 or Table I
     disp_map, inl_map = batch_convert_math(disp_exprs, inl_exprs)
@@ -740,10 +875,12 @@ def main():
     p_t = doc.add_paragraph()
     p_t.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_t.paragraph_format.space_after = Pt(6)
+    title_m = extract_balanced_arg(tex, "title") if stem == "evaluation" else None
     rt = p_t.add_run(
-        "Fixed vs. Joint Optical RIS and Friendly Jamming Control in Secure Visible Light Communication: An Empirical Training-Budget Study"
+        title_m
+        or "Fixed vs. Joint Optical RIS and Friendly Jamming Control in Secure Visible Light Communication: An Empirical Training-Budget Study"
     )
-    style_run(rt, size_pt=18.0)
+    style_run(rt, size_pt=20.0 if stem in ("new_test", "evaluation") else 18.0)
 
     p_a = doc.add_paragraph()
     p_a.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -788,6 +925,29 @@ def main():
         flags=re.S,
     )
     tokens = token_re.split(rest_tex)
+
+    if stem == "new_test":
+        # Reorder only non-inline floats so Word flow matches new_test.pdf page positions cleanly
+        float_by_label = {}
+        filtered_tokens = []
+        for tok in tokens:
+            ts = tok.strip()
+            if ts.startswith((r"\begin{figure", r"\begin{table")):
+                lm = re.search(r"\\label\{([^}]+)\}", ts)
+                if lm and lm.group(1) in ("fig:system", "fig:controller", "tab:params"):
+                    float_by_label[lm.group(1)] = ts
+                    continue
+            filtered_tokens.append(tok)
+
+        rebuilt = []
+        for tok in filtered_tokens:
+            ts = tok.strip()
+            if ts.startswith(r"\begin{equation}") and r"\label{eq:effective}" in ts:
+                for k in ("fig:system", "fig:controller", "tab:params"):
+                    if k in float_by_label:
+                        rebuilt.append(float_by_label.pop(k))
+            rebuilt.append(tok)
+        tokens = rebuilt
 
     for tok in tokens:
         t = tok.strip()
@@ -834,9 +994,10 @@ def main():
 
         if t.startswith(r"\begin{equation}"):
             raw_inner = re.sub(r"\\begin\{equation\}|\\end\{equation\}", "", t, flags=re.S).strip()
+            lookup_inner = normalize_word_display_expr(raw_inner) if stem == "new_test" else raw_inner
             lbl_m = re.search(r"\\label\{([^}]+)\}", raw_inner)
             bm_name = ref_map[lbl_m.group(1)][0] if lbl_m and lbl_m.group(1) in ref_map else None
-            add_equation_row(doc, disp_map[raw_inner], eq_counter, bm_name)
+            add_equation_row(doc, disp_map[lookup_inner], eq_counter, bm_name)
             eq_counter += 1
             continue
 
@@ -890,12 +1051,12 @@ def main():
                 setup_page(s1, num_cols=1)
                 wide_w = 6.1
                 if stem == "new_test":
-                    if fnum in ("7", "8"):
-                        wide_w = 5.45
-                    elif fnum == "9":
+                    if fnum == "2":
                         wide_w = 5.45
                     elif fnum in ("3", "4", "5"):
-                        wide_w = 5.75
+                        wide_w = 5.45
+                    elif fnum in ("7", "8", "9"):
+                        wide_w = 4.55
                 add_ieee_figure(doc, png_name, fnum, bm_name, cap_tex, width_in=wide_w, inl_map=inl_map, key_to_num=key_to_num, ref_map=ref_map)
                 s2 = doc.add_section(WD_SECTION.CONTINUOUS)
                 setup_page(s2, num_cols=2)
@@ -917,7 +1078,7 @@ def main():
             cap_tex = extract_balanced_arg(t, "caption") or ""
             bm_name, tnum = ref_map[lbl_m.group(1)]
             hdr_m = re.search(r"\\toprule\s*(.*?)\\\\", t, flags=re.S)
-            headers = [h.strip() for h in hdr_m.group(1).split("&")]
+            headers = [h.strip() for h in re.split(r"(?<!\\)&", hdr_m.group(1))]
             inp_m = re.search(r"\\input\{([^}]+)\}", t)
             if inp_m:
                 rows = parse_tex_rows(inp_m.group(1))
@@ -926,23 +1087,26 @@ def main():
                 rows = []
                 for ln in body_m.group(1).splitlines():
                     ln = ln.strip()
-                    if "&" in ln:
+                    if "&" in ln and not ln.startswith(r"\addlinespace"):
                         ln = ln.rstrip("\\").strip()
-                        rows.append([c.strip() for c in ln.split("&")])
+                        rows.append([c.strip() for c in re.split(r"(?<!\\)&", ln)])
             if len(headers) == 2:
-                widths = [1.74, 1.74]
+                widths = [1.56, 1.92]
             elif len(headers) == 5:
                 widths = [0.76, 0.72, 0.56, 0.84, 0.56] if "SNR" in " ".join(headers) else [1.18, 0.58, 0.58, 0.58, 0.50]
+            elif len(headers) == 3:
+                widths = [0.92, 1.30, 1.26]
             else:
                 widths = None
-            if stem == "new_test" and tnum == "VI":
+            if False and stem == "new_test" and tnum == "VI":
                 s1 = doc.add_section(WD_SECTION.CONTINUOUS)
                 setup_page(s1, num_cols=1)
                 add_ieee_table(doc, tnum, bm_name, cap_tex, headers, rows, inl_map, key_to_num, ref_map, col_widths=[1.05, 0.80, 0.75, 0.95, 0.75], font_size=8.0)
                 s2 = doc.add_section(WD_SECTION.CONTINUOUS)
                 setup_page(s2, num_cols=2)
             else:
-                add_ieee_table(doc, tnum, bm_name, cap_tex, headers, rows, inl_map, key_to_num, ref_map, col_widths=widths, font_size=7.5 if len(headers) >= 5 else 8.0)
+                t_fs = 7.4 if len(headers) == 2 else (7.5 if len(headers) >= 5 else 8.0)
+                add_ieee_table(doc, tnum, bm_name, cap_tex, headers, rows, inl_map, key_to_num, ref_map, col_widths=widths, font_size=t_fs)
             continue
 
         if t.startswith(r"\begin{table*}"):
@@ -950,9 +1114,18 @@ def main():
             cap_tex = extract_balanced_arg(t, "caption") or ""
             bm_name, tnum = ref_map[lbl_m.group(1)]
             hdr_m = re.search(r"\\toprule\s*(.*?)\\\\", t, flags=re.S)
-            headers = [h.strip() for h in hdr_m.group(1).split("&")]
+            headers = [h.strip() for h in re.split(r"(?<!\\)&", hdr_m.group(1))]
             inp_m = re.search(r"\\input\{([^}]+)\}", t)
-            rows = parse_tex_rows(inp_m.group(1)) if inp_m else []
+            if inp_m:
+                rows = parse_tex_rows(inp_m.group(1))
+            else:
+                body_m = re.search(r"\\midrule(.*?)\\bottomrule", t, flags=re.S)
+                rows = []
+                for ln in body_m.group(1).splitlines():
+                    ln = ln.strip()
+                    if "&" in ln and not ln.startswith(r"\addlinespace"):
+                        ln = ln.rstrip("\\").strip()
+                        rows.append([c.strip() for c in re.split(r"(?<!\\)&", ln)])
             s1 = doc.add_section(WD_SECTION.CONTINUOUS)
             setup_page(s1, num_cols=1)
             wide_widths = None
@@ -962,22 +1135,55 @@ def main():
                 wide_widths = [1.95, 0.65, 1.25, 2.35, 1.05]
             elif len(headers) == 6 and "Slots" in headers:
                 wide_widths = [0.65, 1.20, 1.50, 1.90, 1.05, 0.95]
-            add_ieee_table(doc, tnum, bm_name, cap_tex, headers, rows, inl_map, key_to_num, ref_map, col_widths=wide_widths, font_size=8.5)
+            elif len(headers) == 4 and "Study" in " ".join(headers):
+                wide_widths = [1.45, 1.65, 2.05, 2.10]
+            elif len(headers) == 9:
+                wide_widths = [0.70, 0.95, 0.78, 0.78, 0.78, 0.78, 0.85, 0.55, 1.08]
+            elif len(headers) == 4:
+                wide_widths = [1.40, 1.95, 1.95, 1.95]
+            elif len(headers) == 3:
+                wide_widths = [1.65, 2.95, 2.65]
+            add_ieee_table(doc, tnum, bm_name, cap_tex, headers, rows, inl_map, key_to_num, ref_map, col_widths=wide_widths, font_size=8.0 if len(headers) >= 7 else 8.5)
             s2 = doc.add_section(WD_SECTION.CONTINUOUS)
             setup_page(s2, num_cols=2)
             continue
 
         # Ordinary prose paragraphs
-        t_clean = re.sub(r"\\label\{[^}]*\}|\\clearpage", "", t)
+        t_clean = re.sub(r"\\label\{[^}]*\}|\\clearpage|\\FloatBarrier", "", t)
         for para in re.split(r"\n\s*\n", t_clean):
             para = para.strip()
             if not para:
                 continue
+            dc_m = re.match(r"\\IEEEPARstart\{([^}]+)\}\{([^}]+)\}(.*)", para, flags=re.S)
+            if dc_m:
+                init_ch, rest_w, rest_p = dc_m.group(1), dc_m.group(2), dc_m.group(3)
+                p_dc = doc.add_paragraph()
+                p_dc.paragraph_format.space_before = Pt(0)
+                p_dc.paragraph_format.space_after = Pt(0)
+                pPr = p_dc._p.get_or_add_pPr()
+                pPr.append(
+                    parse_xml(
+                        f'<w:framePr {nsdecls("w")} w:dropCap="drop" w:lines="2" w:wrap="around" '
+                        f'w:vAnchor="text" w:hAnchor="text" w:hSpace="50"/>'
+                    )
+                )
+                rdc = p_dc.add_run(init_ch)
+                style_run(rdc, size_pt=24.0, bold=False)
+
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(3.5)
+                p.paragraph_format.line_spacing = 1.08
+                p.paragraph_format.first_line_indent = Inches(0.0)
+                emit_rich_tex(p, rest_w + rest_p, inl_map, key_to_num, ref_map, size_pt=9.5)
+                continue
+
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
             p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(4)
-            p.paragraph_format.line_spacing = 1.10
+            p.paragraph_format.space_after = Pt(3.5 if stem == "new_test" else 4.0)
+            p.paragraph_format.line_spacing = 1.07 if stem == "new_test" else 1.10
             p.paragraph_format.first_line_indent = Inches(0.16)
             emit_rich_tex(p, para, inl_map, key_to_num, ref_map, size_pt=9.5)
 
@@ -1005,12 +1211,16 @@ def main():
         r_rb = p.add_run("] ")
         style_run(r_rb, size_pt=8.0)
 
-        # Link any @@URLSTART@@...@@URLEND@@ inside entry
-        url_parts = re.split(r"(@@URLSTART@@.*?@@URLEND@@)", entry)
-        for part in url_parts:
+        # Link any @@URLSTART@@...@@URLEND@@ and italicize @@ITSTART@@...@@ITEND@@ inside entry
+        rich_parts = re.split(r"(@@URLSTART@@.*?@@URLEND@@|@@ITSTART@@.*?@@ITEND@@)", entry)
+        for part in rich_parts:
             if part.startswith("@@URLSTART@@") and part.endswith("@@URLEND@@"):
                 url = part[12:-10]
                 add_external_hyperlink(p, url, url, size_pt=8.0)
+            elif part.startswith("@@ITSTART@@") and part.endswith("@@ITEND@@"):
+                it_txt = part[11:-9]
+                r = p.add_run(it_txt)
+                style_run(r, size_pt=8.0, italic=True)
             elif part:
                 r = p.add_run(part)
                 style_run(r, size_pt=8.0)
