@@ -1,0 +1,15 @@
+2026-12-10 15:42:18.505: [INFO] CurrentProfilePath: d:\SCRIPTS\OWC-Physical-Layer-Security-DRL-RIS--Research\scratch\edge_fig3_profile\Default
+2026-12-10 15:42:18.505: [INFO] Profiles total count: 1
+2026-12-10 15:42:18.505: [INFO] Profile: name=Profile 1 path=d:\SCRIPTS\OWC-Physical-Layer-Security-DRL-RIS--Research\scratch\edge_fig3_profile\Default lastActive=null
+2026-12-10 15:42:18.505: [INFO] LastUsedProfileDir: d:\SCRIPTS\OWC-Physical-Layer-Security-DRL-RIS--Research\scratch\edge_fig3_profile\Default
+2026-12-10 15:42:18.505: [INFO] VisibilityChanged: 0
+2026-12-10 15:42:18.548: [INFO] OnDoneLoading sync enabled: 0
+2026-12-10 15:42:18.548: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-10 15:42:18.548: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-10 15:42:18.548: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-10 15:42:18.554: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-10 15:42:20.654: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-10 15:42:20.659: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-10 15:42:20.662: [INFO] Primary account changed.
+2026-12-10 15:42:20.662: [INFO] OnPrimaryAccountChanged PrimaryAccountChangeEvent::Type::kSet
+2026-12-10 15:42:20.676: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3

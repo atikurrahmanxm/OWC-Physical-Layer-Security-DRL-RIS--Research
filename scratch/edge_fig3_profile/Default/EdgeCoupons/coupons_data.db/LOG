@@ -1,0 +1,5 @@
+2026/12/10-21:12:21.799 198c Creating DB d:\SCRIPTS\OWC-Physical-Layer-Security-DRL-RIS--Research\scratch\edge_fig3_profile\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/12/10-21:12:21.825 198c Reusing MANIFEST d:\SCRIPTS\OWC-Physical-Layer-Security-DRL-RIS--Research\scratch\edge_fig3_profile\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/12/10-21:12:22.073 6e74 Level-0 table #5: started
+2026/12/10-21:12:22.076 6e74 Level-0 table #5: 683273 bytes OK
+2026/12/10-21:12:22.078 6e74 Delete type=0 #3

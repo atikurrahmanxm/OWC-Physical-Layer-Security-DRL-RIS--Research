@@ -2,7 +2,7 @@
 
 **Authors:** Mahidul Ahasan, Atikur Rahman, Md Amit Hasan Robi, and Md Samiur Rahman Tanim  
 *Department of Computer Science & Engineering, Assam down town University, Guwahati 781026, Assam, India*  
-**Project Guide:** Dr. Rima Deka, Assistant Professor, Department of Electronics, Assam down town University  
+**Project Guide:** Dr. Rima Deka, Assistant Professor, Faculty of Computer Science & Engineering, Assam down town University  
 
 *(Author ordering and correspondence details are provisional pending final coauthor approval.)*
 

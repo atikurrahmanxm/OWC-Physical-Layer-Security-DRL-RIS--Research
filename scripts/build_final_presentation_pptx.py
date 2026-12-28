@@ -180,7 +180,7 @@ def populate_slide_1(slide):
     s[9].width = Inches(11.20)
     set_shape_paragraphs(
         s[9],
-        [[("Under the supervision of  ", False, MUTED_SLATE, 13), ("Dr. Rima Deka, Assistant Professor (Department of Electronics)", True, DARK_SLATE, 13)]],
+        [[("Under the supervision of  ", False, MUTED_SLATE, 13), ("Dr. Rima Deka, Assistant Professor (Faculty of Computer Science & Engineering)", True, DARK_SLATE, 13)]],
     )
     # Department & Faculty (TextBox 11)
     s[10].width = Inches(11.20)
@@ -534,7 +534,7 @@ def populate_slide_15(slide):
     s[6].width = Inches(11.40)
     set_shape_paragraphs(
         s[6],
-        [[("Supervisor: Dr. Rima Deka (Dept. of Electronics)  \u2022  Department of Computer Science & Engineering  \u2022  Assam down town University", False, MUTED_SLATE, 12)]],
+        [[("Supervisor: Dr. Rima Deka (Faculty of Computer Science & Engineering)  \u2022  Department of Computer Science & Engineering  \u2022  Assam down town University", False, MUTED_SLATE, 12)]],
     )
 
 

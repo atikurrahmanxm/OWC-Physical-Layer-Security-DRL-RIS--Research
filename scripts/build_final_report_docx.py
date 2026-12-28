@@ -43,7 +43,7 @@ STUDENTS = [
     ("Md Samiur Rahman Tanim", "ADTU/0/2023-27/BTCS/212"),
 ]
 SUPERVISOR_NAME = "Dr. Rima Deka"
-SUPERVISOR_ROLE = "Assistant Professor, Department of Electronics"
+SUPERVISOR_ROLE = "Assistant Professor, Faculty of Computer Science & Engineering"
 BRANCH_NAME = "COMPUTER SCIENCE & ENGINEERING"
 DEPARTMENT_CAPS = "DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING"
 FACULTY_CAPS = "FACULTY OF COMPUTER TECHNOLOGY"
@@ -181,7 +181,7 @@ def update_supervisor_txbx(p55):
             "……………………….........",
             SUPERVISOR_NAME,
             "Assistant Professor",
-            "Department of Electronics",
+            "Faculty of Computer Science & Engineering",
             "Assam down town University",
             "Guwahati 781026",
         ]

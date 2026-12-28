@@ -304,7 +304,7 @@
   <p>Interactive Simulation Demonstration & Authoritative Verification Package for Supervisor Review</p>
   <div class="badge-bar">
     <span class="badge verified">Python CNN + DND Agent Backend</span>
-    <span class="badge verified">94 Unit Tests Passing</span>
+    <span class="badge verified">98 Unit Tests Passing</span>
     <span class="badge verified">Specular DC Ray Optics</span>
     <span class="badge">10-Seed Matched Study Replay</span>
     <span class="badge warning">Paper Curve Reproduction: Diagnostic Non-Match</span>
@@ -350,7 +350,7 @@
         </div>
       </div>
 
-      <div style="position:relative; width:100%; height:520px;">
+      <div style="position:relative; width:100%; height:550px;">
         <canvas id="room3D" style="display:block; width:100%; height:100%; touch-action:none; cursor:grab;" aria-label="Interactive 3D indoor VLC room with optical RIS, Alice LED, Friendly Jammers, Bob and Eve"></canvas>
         <div id="hudTopLeft" class="stage3d-hud stage3d-hud-tl">
           <div id="hudRoomInfo"><strong>Room:</strong> 5.0m × 5.0m × 3.0m · 6 Specular Mirror Tiles (0.159m × 0.159m)</div>
@@ -1343,10 +1343,10 @@
   let backendData = null;
 
   // Camera & View Transform State
-  let yaw = -0.65;      // Azimuth angle around room center
-  let pitch = 0.55;     // Elevation angle
-  let zoom = 1.0;       // Scale multiplier
-  let panX = 0, panY = 0;
+  let yaw = -0.55;      // Azimuth angle around room center
+  let pitch = 0.46;     // Elevation angle
+  let zoom = 0.98;      // Scale multiplier
+  let panX = 32, panY = 16;
   let activeCameraMode = 'orbit';
 
   // Animation & Pulse Flow State
@@ -1472,6 +1472,55 @@
     ctx.setLineDash([]);
   }
 
+  // Draw rounded dark pill badge for crystal-clear non-overlapping 3D labels
+  function drawBadge(text, x, y, fgColor, borderColor = 'rgba(148, 163, 184, 0.35)', align = 'left', font = 'bold 11px sans-serif') {
+    ctx.save();
+    ctx.font = font;
+    const metrics = ctx.measureText(text);
+    const padX = 7, h = 19, w = metrics.width + padX * 2;
+    let bx = x;
+    if (align === 'center') bx = x - w / 2;
+    else if (align === 'right') bx = x - w;
+    const by = y - h / 2;
+    const r = 5;
+    ctx.beginPath();
+    ctx.moveTo(bx + r, by);
+    ctx.lineTo(bx + w - r, by);
+    ctx.quadraticCurveTo(bx + w, by, bx + w, by + r);
+    ctx.lineTo(bx + w, by + h - r);
+    ctx.quadraticCurveTo(bx + w, by + h, bx + w - r, by + h);
+    ctx.lineTo(bx + r, by + h);
+    ctx.quadraticCurveTo(bx, by + h, bx, by + h - r);
+    ctx.lineTo(bx, by + r);
+    ctx.quadraticCurveTo(bx, by, bx + r, by);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(7, 15, 29, 0.84)';
+    ctx.fill();
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = fgColor;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + padX, y + 0.5);
+    ctx.restore();
+  }
+
+  // Draw small shaded horizontal square pad in 3D (e.g., receiver desk stand)
+  function drawFloorPad(cx, cy, z, halfSide, fill, stroke) {
+    const c0 = project(cx - halfSide, cy - halfSide, z);
+    const c1 = project(cx + halfSide, cy - halfSide, z);
+    const c2 = project(cx + halfSide, cy + halfSide, z);
+    const c3 = project(cx - halfSide, cy + halfSide, z);
+    ctx.beginPath();
+    ctx.moveTo(c0.x, c0.y); ctx.lineTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(c3.x, c3.y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
   // =========================================================================
   // MAIN 3D SCENE RENDERER
   // =========================================================================
@@ -1519,15 +1568,40 @@
       }
     }
 
-    // 2. Room 3D Cube Edges (5m x 5m x 3m)
+    // 2. Subtle Translucent Room Enclosure & 3D Cube Edges (5m x 5m x 3m)
+    const wallPanels = [
+      { pts: [[0,5,0],[5,5,0],[5,5,3],[0,5,3]], fill: 'rgba(30, 58, 95, 0.09)' }, // North back wall (y=5)
+      { pts: [[0,0,0],[5,0,0],[5,0,3],[0,0,3]], fill: 'rgba(14, 116, 144, 0.06)' }, // South RIS wall (y=0)
+      { pts: [[0,0,0],[0,5,0],[0,5,3],[0,0,3]], fill: 'rgba(30, 58, 95, 0.06)' }   // West wall (x=0)
+    ];
+    wallPanels.forEach(wp => {
+      const pp = wp.pts.map(pt => project(pt[0], pt[1], pt[2]));
+      ctx.beginPath();
+      ctx.moveTo(pp[0].x, pp[0].y); ctx.lineTo(pp[1].x, pp[1].y);
+      ctx.lineTo(pp[2].x, pp[2].y); ctx.lineTo(pp[3].x, pp[3].y);
+      ctx.closePath();
+      ctx.fillStyle = wp.fill;
+      ctx.fill();
+    });
+
     const cubeEdges = [
       [[0,0,0],[5,0,0]], [[5,0,0],[5,5,0]], [[5,5,0],[0,5,0]], [[0,5,0],[0,0,0]], // Floor
       [[0,0,3],[5,0,3]], [[5,0,3],[5,5,3]], [[5,5,3],[0,5,3]], [[0,5,3],[0,0,3]], // Ceiling
       [[0,0,0],[0,0,3]], [[5,0,0],[5,0,3]], [[5,5,0],[5,5,3]], [[0,5,0],[0,5,3]]  // Vertical pillars
     ];
     cubeEdges.forEach(([p1, p2]) => {
-      drawLine3D(p1, p2, 'rgba(100, 130, 160, 0.4)', 1.2);
+      drawLine3D(p1, p2, 'rgba(125, 165, 205, 0.46)', 1.3);
     });
+
+    // Axis dimension hints along edges
+    if (layers.labels) {
+      const mx = project(2.5, 0, 0), my = project(5, 2.5, 0), mz = project(0, 0, 1.5);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+      ctx.font = '10px monospace';
+      ctx.fillText('X: 5.0 m', mx.x - 20, mx.y + 16);
+      ctx.fillText('Y: 5.0 m', my.x + 8, my.y + 4);
+      ctx.fillText('Z: 3.0 m', mz.x - 48, mz.y + 3);
+    }
 
     // Ceiling Plane Translucent Boundary
     const ceil0 = project(0, 0, 3);
@@ -1712,12 +1786,13 @@
 
     // (A) Direct Alice -> Bob (Main Confidential Beam)
     if (layers.direct && s.direct_gains.h_AB > 0) {
-      drawLine3D(alice, bob, 'rgba(16, 185, 129, 0.95)', 3.2);
+      drawLine3D(alice, bob, 'rgba(16, 185, 129, 0.25)', 7.5);
+      drawLine3D(alice, bob, 'rgba(16, 185, 129, 0.96)', 3.2);
     }
 
     // (B) Direct Alice -> Eve (Eavesdropping Leakage Beam)
     if (layers.direct && s.direct_gains.h_AE > 0) {
-      drawLine3D(alice, eve, 'rgba(245, 158, 11, 0.7)', 1.8, true);
+      drawLine3D(alice, eve, 'rgba(245, 158, 11, 0.75)', 1.9, true);
     }
 
     // (C) 4 Friendly Jammers to Eve & Null-Space Trace to Bob
@@ -1726,24 +1801,25 @@
         const wMag = Math.abs(currentWeights[i]);
         if (s.direct_gains.h_JE[i] > 0) {
           if (wMag > 1e-6) {
-            // Emitted modulated jamming: thick solid purple wavefront
-            drawLine3D(j, eve, `rgba(192, 132, 252, ${0.4 + 0.6 * wMag})`, 1.5 + 3.0 * wMag);
+            drawLine3D(j, eve, `rgba(192, 132, 252, ${0.18 + 0.2 * wMag})`, 4.5 + 3.0 * wMag);
+            drawLine3D(j, eve, `rgba(192, 132, 252, ${0.5 + 0.5 * wMag})`, 1.6 + 2.4 * wMag);
           } else {
-            // w_i = 0: Channel exists geometrically but is unmodulated (distinguished honestly)
-            drawLine3D(j, eve, 'rgba(168, 85, 247, 0.20)', 1.0, true);
+            drawLine3D(j, eve, 'rgba(168, 85, 247, 0.16)', 1.0, true);
           }
         }
         // Null-space trace to Bob (showing zero/minimal leakage)
         if (s.direct_gains.h_JB[i] > 0) {
-          drawLine3D(j, bob, 'rgba(56, 189, 248, 0.22)', 1.0, true);
+          drawLine3D(j, bob, 'rgba(56, 189, 248, 0.20)', 1.0, true);
         }
       });
     }
 
     // (D) Reflected Alice -> RIS Panel -> Bob (Reflected Confidential Link)
     if (layers.reflected && s.reflected_gains.h_AB > 1e-12) {
-      drawLine3D(alice, risCenter, 'rgba(6, 182, 212, 0.85)', 2.2, true);
-      drawLine3D(risCenter, bob, 'rgba(6, 182, 212, 0.95)', 3.0);
+      drawLine3D(alice, risCenter, 'rgba(6, 182, 212, 0.22)', 6.0);
+      drawLine3D(alice, risCenter, 'rgba(34, 211, 238, 0.90)', 2.3, true);
+      drawLine3D(risCenter, bob, 'rgba(6, 182, 212, 0.25)', 6.5);
+      drawLine3D(risCenter, bob, 'rgba(34, 211, 238, 0.98)', 3.0);
     }
 
     // (E) Reflected Jammers -> RIS Panel -> Eve (Reflected Jamming Links)
@@ -1809,15 +1885,24 @@
     }
 
     // 9. Transceiver Device Nodes
-    // Alice (Tx Emitter on Ceiling)
+    // Receiver desk/workstation surface pads at z = 0.83m
+    drawFloorPad(bob[0], bob[1], bob[2] - 0.02, 0.24, 'rgba(37, 99, 235, 0.22)', 'rgba(96, 165, 250, 0.55)');
+    drawFloorPad(eve[0], eve[1], eve[2] - 0.02, 0.24, 'rgba(220, 38, 38, 0.20)', 'rgba(248, 113, 113, 0.55)');
+
+    // Alice (Tx Emitter on Ceiling with warm optical glow)
+    const aliceGlow = ctx.createRadialGradient(pAlice.x, pAlice.y, 2, pAlice.x, pAlice.y, 24);
+    aliceGlow.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+    aliceGlow.addColorStop(1, 'rgba(251, 191, 36, 0.0)');
+    ctx.fillStyle = aliceGlow;
+    ctx.beginPath(); ctx.arc(pAlice.x, pAlice.y, 24, 0, Math.PI * 2); ctx.fill();
+
     ctx.fillStyle = '#f59e0b';
     ctx.beginPath(); ctx.arc(pAlice.x, pAlice.y, 11, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(pAlice.x, pAlice.y, 4, 0, Math.PI * 2); ctx.fill();
     if (layers.labels) {
-      ctx.fillStyle = '#fef08a';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('Alice Tx (2.5, 2.5, 3.0)m', pAlice.x + 14, pAlice.y + 4);
+      drawBadge('Alice Tx (2.5, 2.5, 3.0)m', pAlice.x, pAlice.y - 24, '#fef08a', 'rgba(245, 158, 11, 0.65)', 'center', 'bold 11px sans-serif');
+      drawBadge(`Optical RIS (q=${s.ris_index})`, b3.x - 6, b3.y - 16, '#7dd3fc', 'rgba(56, 189, 248, 0.55)', 'left', 'bold 10.5px sans-serif');
     }
 
     // 4 Friendly Jammers
@@ -1825,15 +1910,31 @@
       const pj = project(j[0], j[1], j[2]);
       const w = currentWeights[idx];
       const isMod = Math.abs(w) > 1e-6;
+      if (isMod) {
+        const jGlow = ctx.createRadialGradient(pj.x, pj.y, 1, pj.x, pj.y, 18);
+        jGlow.addColorStop(0, 'rgba(192, 132, 252, 0.35)');
+        jGlow.addColorStop(1, 'rgba(192, 132, 252, 0)');
+        ctx.fillStyle = jGlow;
+        ctx.beginPath(); ctx.arc(pj.x, pj.y, 18, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.fillStyle = isMod ? '#9333ea' : '#475569';
       ctx.beginPath(); ctx.arc(pj.x, pj.y, 8, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.0; ctx.stroke();
 
       if (layers.labels) {
-        ctx.fillStyle = isMod ? '#e9d5ff' : '#94a3b8';
-        ctx.font = 'bold 10.5px sans-serif';
         const wStr = isMod ? (w >= 0 ? '+' : '') + w.toFixed(2) : '0.0 (idle)';
-        ctx.fillText(`J${idx + 1} (${wStr})`, pj.x + 11, pj.y + 3);
+        const isLeftSide = pj.x < pAlice.x;
+        const offX = isLeftSide ? pj.x - 14 : pj.x + 14;
+        const align = isLeftSide ? 'right' : 'left';
+        const offY = (idx === 1 || idx === 3) ? pj.y - 14 : pj.y + 4;
+        drawBadge(
+          `J${idx + 1} (${wStr})`,
+          offX, offY,
+          isMod ? '#e9d5ff' : '#cbd5e1',
+          isMod ? 'rgba(168, 85, 247, 0.55)' : 'rgba(100, 116, 139, 0.45)',
+          align,
+          'bold 10.5px sans-serif'
+        );
       }
     });
 
@@ -1848,9 +1949,11 @@
     ctx.lineWidth = 2.0;
     ctx.beginPath(); ctx.arc(pBob.x, pBob.y, bobPulse, 0, Math.PI * 2); ctx.stroke();
     if (layers.labels) {
-      ctx.fillStyle = '#93c5fd';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(`Bob Rx (${bob[0].toFixed(2)}, ${bob[1].toFixed(2)}, ${bob[2].toFixed(2)})m`, pBob.x + 14, pBob.y + 4);
+      drawBadge(
+        `Bob Rx (${bob[0].toFixed(2)}, ${bob[1].toFixed(2)}, ${bob[2].toFixed(2)})m`,
+        pBob.x - 16, pBob.y + 24,
+        '#93c5fd', 'rgba(59, 130, 246, 0.65)', 'center', 'bold 11.5px sans-serif'
+      );
     }
 
     // Eve Rx (Eavesdropper / Wiretapper)
@@ -1864,10 +1967,45 @@
     ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.arc(pEve.x, pEve.y, evePulse, 0, Math.PI * 2); ctx.stroke();
     if (layers.labels) {
-      ctx.fillStyle = '#fca5a5';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(`Eve Rx (${eve[0].toFixed(2)}, ${eve[1].toFixed(2)}, ${eve[2].toFixed(2)})m`, pEve.x + 14, pEve.y + 4);
+      drawBadge(
+        `Eve Rx (${eve[0].toFixed(2)}, ${eve[1].toFixed(2)}, ${eve[2].toFixed(2)})m`,
+        pEve.x + 18, pEve.y + 4,
+        '#fca5a5', 'rgba(239, 68, 68, 0.65)', 'left', 'bold 11.5px sans-serif'
+      );
     }
+
+    // Compact Top-Right Optical Link Color Legend inside Canvas
+    ctx.save();
+    const legW = 196, legH = 92, lx = W - legW - 14, ly = 14;
+    ctx.fillStyle = 'rgba(10, 20, 38, 0.80)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(lx, ly, legW, legH, 7) : ctx.rect(lx, ly, legW, legH);
+    ctx.fill();
+    ctx.stroke();
+    const legendItems = [
+      { c: '#10b981', dash: false, t: 'Direct Signal (Alice → Bob)' },
+      { c: '#22d3ee', dash: false, t: 'RIS Reflected (Alice → Bob)' },
+      { c: '#f59e0b', dash: true,  t: 'Direct Leakage (Alice → Eve)' },
+      { c: '#c084fc', dash: false, t: 'Friendly Jamming (J → Eve)' }
+    ];
+    legendItems.forEach((it, idx) => {
+      const iy = ly + 17 + idx * 19;
+      ctx.beginPath();
+      ctx.strokeStyle = it.c;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash(it.dash ? [4, 3] : []);
+      ctx.moveTo(lx + 10, iy);
+      ctx.lineTo(lx + 32, iy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '11px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(it.t, lx + 40, iy);
+    });
+    ctx.restore();
 
     // 10. Update HUD Text Displays
     const degYaw = (yaw * 180 / Math.PI).toFixed(1);
@@ -1992,9 +2130,10 @@
 
   window.setCameraMode = mode => {
     activeCameraMode = mode;
-    panX = 0; panY = 0;
+    panX = mode === 'orbit' ? 32 : 0;
+    panY = mode === 'orbit' ? 16 : 0;
     if (mode === 'orbit') {
-      yaw = -0.65; pitch = 0.55; zoom = 1.0;
+      yaw = -0.55; pitch = 0.46; zoom = 0.98;
     } else if (mode === 'top') {
       yaw = 0.0; pitch = 1.57; zoom = 1.0;
     } else if (mode === 'side') {
@@ -2003,6 +2142,14 @@
       yaw = Math.PI; pitch = 0.22; zoom = 1.25;
     }
     updateCameraButtons();
+  };
+
+  window.set3DCamera = (newYaw, newPitch, newZoom = 1.12) => {
+    yaw = newYaw; pitch = newPitch; zoom = newZoom;
+    panX = 0; panY = 0;
+    activeCameraMode = 'custom';
+    updateCameraButtons();
+    draw3DScene();
   };
 
   window.resetCamera = () => {

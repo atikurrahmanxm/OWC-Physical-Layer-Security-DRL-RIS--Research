@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600" width="1400" height="600" font-family="Segoe UI, Aptos, Arial, sans-serif">
+  <defs>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#256B9A"/>
+    </marker>
+    <marker id="arrowGold" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#C98E14"/>
+    </marker>
+    <marker id="arrowNavy" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#18324E"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#18324E" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <!-- Clean white slide-ready background -->
+  <rect x="0" y="0" width="1400" height="600" fill="#FFFFFF"/>
+
+  <!-- Step 1: Room & Light Setup -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="55" width="285" height="145" rx="14" fill="#256B9A"/>
+    <text x="182" y="97" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700">1. Room &amp; Light Setup</text>
+    <text x="182" y="132" text-anchor="middle" fill="#E6F2FA" font-size="15">Alice sends LED data to Bob;</text>
+    <text x="182" y="156" text-anchor="middle" fill="#E6F2FA" font-size="15">4 jammers add noise to block Eve</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="325" y1="127" x2="377" y2="127" stroke="#256B9A" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 2: 6-Mirror Optical RIS -->
+  <g filter="url(#shadow)">
+    <rect x="385" y="55" width="285" height="145" rx="14" fill="#087E8B"/>
+    <text x="527" y="97" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700">2. 6-Mirror Optical RIS</text>
+    <text x="527" y="132" text-anchor="middle" fill="#E6F7F9" font-size="15">Wall mirrors tilt into 1 of 5 states;</text>
+    <text x="527" y="156" text-anchor="middle" fill="#E6F7F9" font-size="15">adds reflected light to direct paths</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="670" y1="127" x2="722" y2="127" stroke="#256B9A" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 3: CNN + DND AI Agent -->
+  <g filter="url(#shadow)">
+    <rect x="730" y="55" width="285" height="145" rx="14" fill="#18324E"/>
+    <text x="872" y="97" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700">3. CNN + DND AI Agent</text>
+    <text x="872" y="132" text-anchor="middle" fill="#DCE8F5" font-size="15">Picks jammer weights &amp; RIS state</text>
+    <text x="872" y="156" text-anchor="middle" fill="#DCE8F5" font-size="15">(625 × 5 = 3,125 total choices)</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="1015" y1="127" x2="1067" y2="127" stroke="#256B9A" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 4: Metrics & Reward -->
+  <g filter="url(#shadow)">
+    <rect x="1075" y="55" width="285" height="145" rx="14" fill="#256B9A"/>
+    <text x="1217" y="97" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700">4. Metrics &amp; Reward</text>
+    <text x="1217" y="132" text-anchor="middle" fill="#E6F2FA" font-size="15">Computes secrecy rate, Bob BER,</text>
+    <text x="1217" y="156" text-anchor="middle" fill="#E6F2FA" font-size="15">and power cost each time slot</text>
+  </g>
+
+  <!-- Feedback Loop: Step 4 -> Step 3 -->
+  <path d="M 1217 200 L 1217 285 L 872 285 L 872 208" fill="none" stroke="#C98E14" stroke-width="3.2" marker-end="url(#arrowGold)"/>
+  <rect x="920" y="263" width="250" height="42" rx="21" fill="#FFF8E6" stroke="#E4AF31" stroke-width="2"/>
+  <text x="1045" y="289" text-anchor="middle" fill="#7A5200" font-size="15" font-weight="700">Train AI (2k, 5k, 10k slots)</text>
+
+  <!-- Arrow down to Step 5 -->
+  <line x1="1045" y1="305" x2="1045" y2="388" stroke="#18324E" stroke-width="3.2" marker-end="url(#arrowNavy)"/>
+  <rect x="880" y="328" width="150" height="32" rx="8" fill="#EFF5FA" stroke="#C9D6E0" stroke-width="1.5"/>
+  <text x="955" y="349" text-anchor="middle" fill="#18324E" font-size="14" font-weight="600">Freeze trained AI</text>
+
+  <!-- Step 5: Fair Evaluation -->
+  <g filter="url(#shadow)">
+    <rect x="110" y="396" width="1180" height="160" rx="16" fill="#EFF5FA" stroke="#256B9A" stroke-width="2.5"/>
+    <text x="700" y="436" text-anchor="middle" fill="#18324E" font-size="21" font-weight="700">5. Fair Comparison Across 10 Random Seeds (1,000 Frozen Test Slots)</text>
+
+    <!-- 3 Compared Schemes -->
+    <rect x="155" y="460" width="330" height="72" rx="12" fill="#FFFFFF" stroke="#9CB6CC" stroke-width="1.8"/>
+    <text x="320" y="491" text-anchor="middle" fill="#18324E" font-size="18" font-weight="700">No RIS (Baseline)</text>
+    <text x="320" y="516" text-anchor="middle" fill="#476078" font-size="15">625 jammer actions only</text>
+
+    <rect x="535" y="460" width="330" height="72" rx="12" fill="#E6F7F9" stroke="#087E8B" stroke-width="2.2"/>
+    <text x="700" y="491" text-anchor="middle" fill="#065A63" font-size="18" font-weight="700">Fixed RIS (Mirrors → Bob)</text>
+    <text x="700" y="516" text-anchor="middle" fill="#087E8B" font-size="15">625 jammer actions (best gain)</text>
+
+    <rect x="915" y="460" width="330" height="72" rx="12" fill="#FFFFFF" stroke="#9CB6CC" stroke-width="1.8"/>
+    <text x="1080" y="491" text-anchor="middle" fill="#18324E" font-size="18" font-weight="700">Joint AI Control</text>
+    <text x="1080" y="516" text-anchor="middle" fill="#476078" font-size="15">3,125 jammer + mirror actions</text>
+  </g>
+</svg>

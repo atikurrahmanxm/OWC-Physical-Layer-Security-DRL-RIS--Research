@@ -466,7 +466,7 @@ def add_author_footer(section):
     p2.paragraph_format.space_before = Pt(0)
     p2.paragraph_format.space_after = Pt(0)
     p2.paragraph_format.first_line_indent = Inches(0.12)
-    r2 = p2.add_run("Supervisor: Dr. Rima Deka, Department of Electronics, Assam down town University.")
+    r2 = p2.add_run("Supervisor: Dr. Rima Deka, Faculty of Computer Science & Engineering, Assam down town University.")
     style_run(r2, size_pt=8.0)
 
 

@@ -52,7 +52,7 @@ text(3.35,.77,31.8,.68,'OPTICAL RIS-ASSISTED SECURE VISIBLE LIGHT COMMUNICATION'
 text(3.35,1.47,31.8,.55,'Using Friendly Jamming and Deep Reinforcement Learning',41,'FFFFFF',True,PP_ALIGN.CENTER)
 members='MAHIDUL AHASAN — ADTU/0/2023-27/BTCS/174     |     ATIKUR RAHMAN — ADTU/0/2023-27/BTCS/191\nMD AMIT HASAN ROBI — ADTU/0/2023-27/BTCS/210     |     MD SAMIUR RAHMAN TANIM — ADTU/0/2023-27/BTCS/212'
 text(3.35,2.13,31.8,.60,members,21,'FFFFFF',False,PP_ALIGN.CENTER)
-text(3.35,2.78,31.8,.38,'Guide: Dr. Rima Deka, Assistant Professor  |  Department of Electronics',25,'D9E9F7',False,PP_ALIGN.CENTER)
+text(3.35,2.78,31.8,.38,'Guide: Dr. Rima Deka, Assistant Professor  |  Faculty of Computer Science & Engineering',25,'D9E9F7',False,PP_ALIGN.CENTER)
 
 L=.56;C=12.29;R=24.02
 panel(L,3.62,5.35,'1. ABSTRACT & KEYWORDS')

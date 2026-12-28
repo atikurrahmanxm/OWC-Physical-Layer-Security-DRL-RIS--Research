@@ -245,7 +245,7 @@ def add_title_banner(doc: Document):
     p_aff.paragraph_format.line_spacing = 1.12
     rf = p_aff.add_run(
         "Department of Computer Science and Engineering, Assam down town University, Guwahati 781026, India\n"
-        "Supervisor: Dr. Rima Deka, Assistant Professor, Department of Electronics, Assam down town University"
+        "Supervisor: Dr. Rima Deka, Assistant Professor, Faculty of Computer Science & Engineering, Assam down town University"
     )
     rf.font.name = "Times New Roman"
     rf.font.size = Pt(10.0)

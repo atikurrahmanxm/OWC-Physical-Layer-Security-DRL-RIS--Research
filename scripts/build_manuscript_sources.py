@@ -82,7 +82,7 @@ def main():
         return f'\n![{cap}]({name})\n'
     body=re.sub(r'\\begin\{figure\*?\}.*?\\end\{figure\*?\}',figure,body,flags=re.S)
     body=body.replace(r'\%', '%').replace('~',' ').replace('---','—').replace('--','–')
-    intro='# '+title.replace('--','–')+'\n\nAuthors: Mahidul Ahasan; Atikur Rahman; Md Amit Hasan Robi; Md Samiur Rahman Tanim.\n\nProject Guide: Dr. Rima Deka, Assistant Professor, Department of Electronics, Assam down town University.\n\nGenerated reading companion to `main.tex`; edit that source and rerun `scripts/build_manuscript_sources.py` to keep the two versions synchronized. Author details remain provisional.\n\n'
+    intro='# '+title.replace('--','–')+'\n\nAuthors: Mahidul Ahasan; Atikur Rahman; Md Amit Hasan Robi; Md Samiur Rahman Tanim.\n\nProject Guide: Dr. Rima Deka, Assistant Professor, Faculty of Computer Science & Engineering, Assam down town University.\n\nGenerated reading companion to `main.tex`; edit that source and rerun `scripts/build_manuscript_sources.py` to keep the two versions synchronized. Author details remain provisional.\n\n'
     (OUT/'draft.md').write_text(intro+body+'\n## References\n\n'+'\n'.join(readable)+'\n',encoding='utf-8')
     print('Generated bibliography (7 primary-source-checked entries) and Markdown companion.')
 

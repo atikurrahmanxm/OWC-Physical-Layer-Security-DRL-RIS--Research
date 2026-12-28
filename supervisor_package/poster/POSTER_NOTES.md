@@ -2,7 +2,7 @@
 
 Template: C:/Users/victu/Downloads/Template.pptx. Original landscape size retained: 36 x 24 inches.
 
-Project title proposed from the agreed scope. Team/rolls and guide details are as supplied. Department label uses the provided Department of Electronics; no different student department was invented.
+Project title proposed from the agreed scope. Team/rolls and guide details are as supplied. Department label uses the provided Faculty of Computer Science & Engineering; no different student department was invented.
 
 Results recomputed from output_figures/ris/final_evaluation/ris_study_data.json. Mean/CI plot is frozen evaluation, nominal L1; three schemes, ten seeds. Joint superiority is not established.
 
